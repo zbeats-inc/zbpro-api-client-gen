@@ -1,0 +1,3016 @@
+{
+    "openapi": "3.1.0",
+    "info":
+    {
+        "title": "ZBPro Diagnostic API",
+        "description": "ZBPro Diagnostic API",
+        "version": "2.2.0"
+    },
+    "servers":
+    [
+        {
+            "url": "/"
+        }
+    ],
+    "security":
+    [
+        {
+            "bearerAuth":
+            []
+        }
+    ],
+    "paths":
+    {
+        "/api/study/create":
+        {
+            "post":
+            {
+                "tags":
+                [
+                    "record-resource"
+                ],
+                "summary": "Create study record (alias)",
+                "description": "Creates a study record — identical to POST /record.",
+                "operationId": "createStudy",
+                "parameters":
+                [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[\\x21-\\x7E]{1,128}$"
+                        }
+                    }
+                ],
+                "requestBody":
+                {
+                    "content":
+                    {
+                        "application/json":
+                        {
+                            "schema":
+                            {
+                                "$ref": "#/components/schemas/NewRecordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/Record"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/record":
+        {
+            "post":
+            {
+                "tags":
+                [
+                    "record-resource"
+                ],
+                "summary": "Create record",
+                "description": "Create a new study record for the authenticated user.",
+                "operationId": "addNewRecord",
+                "parameters":
+                [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[\\x21-\\x7E]{1,128}$"
+                        }
+                    }
+                ],
+                "requestBody":
+                {
+                    "content":
+                    {
+                        "application/json":
+                        {
+                            "schema":
+                            {
+                                "$ref": "#/components/schemas/NewRecordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/Record"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patient":
+        {
+            "post":
+            {
+                "tags":
+                [
+                    "patient-resource"
+                ],
+                "summary": "Create patient",
+                "description": "Create a new patient",
+                "operationId": "add",
+                "parameters":
+                [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[\\x21-\\x7E]{1,128}$"
+                        }
+                    }
+                ],
+                "requestBody":
+                {
+                    "content":
+                    {
+                        "application/json":
+                        {
+                            "schema":
+                            {
+                                "$ref": "#/components/schemas/NewPatientRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patient/create":
+        {
+            "post":
+            {
+                "tags":
+                [
+                    "patient-resource"
+                ],
+                "summary": "Create patient (alias)",
+                "description": "Creates a patient record — delegates to POST /patient.",
+                "operationId": "createPatient",
+                "parameters":
+                [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[\\x21-\\x7E]{1,128}$"
+                        }
+                    }
+                ],
+                "requestBody":
+                {
+                    "content":
+                    {
+                        "application/json":
+                        {
+                            "schema":
+                            {
+                                "$ref": "#/components/schemas/NewPatientRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/file":
+        {
+            "post":
+            {
+                "tags":
+                [
+                    "receive-file-resource"
+                ],
+                "summary": "ECG File Upload",
+                "description": "Uploads one or more ECG data files to a record. Supported formats: MIT-BIH (*.hea, *.dat), EDF (*.edf), and ISHNE. The request supports both application/octet-stream and multipart/form-data content types.",
+                "operationId": "receiveFile",
+                "parameters":
+                [
+                    {
+                        "name": "record",
+                        "in": "query",
+                        "description": "Record Token",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "File type, supported types: mit (*.hea, *.dat), edf and ishne",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "File name to be uploaded",
+                        "required": false,
+                        "schema":
+                        {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody":
+                {
+                    "content":
+                    {
+                        "multipart/form-data":
+                        {
+                            "schema":
+                            {
+                                "type": "object",
+                                "properties":
+                                {
+                                    "files":
+                                    {
+                                        "type": "array",
+                                        "items":
+                                        {
+                                            "type": "string",
+                                            "format": "binary"
+                                        }
+                                    }
+                                },
+                                "required":
+                                [
+                                    "files"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "application/json":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/FileUploadResponse"
+                                }
+                            },
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/FileUploadResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/study/status":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "record-resource"
+                ],
+                "summary": "Get study status",
+                "description": "Check and return the study record status for the supplied record token.",
+                "operationId": "studyStatus",
+                "parameters":
+                [
+                    {
+                        "name": "record",
+                        "in": "query",
+                        "description": "Record token (query parameter 'record')",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/RecordStatusResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/status":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "Status"
+                ],
+                "summary": "Get deployed API identity and availability",
+                "operationId": "getStatus",
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "Service is available or degraded",
+                        "content":
+                        {
+                            "application/json":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/ApiStatusResponse"
+                                }
+                            }
+                        }
+                    },
+                    "503":
+                    {
+                        "description": "Service is unavailable",
+                        "content":
+                        {
+                            "application/json":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/ApiStatusResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security":
+                [
+                    {
+                        "bearerAuth":
+                        []
+                    }
+                ]
+            }
+        },
+        "/api/report/result":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "report-resource"
+                ],
+                "summary": "Get report result",
+                "description": "Return structured automated-analysis results when the applicable processing status permits retrieval.",
+                "operationId": "getReportResult",
+                "parameters":
+                [
+                    {
+                        "name": "record",
+                        "in": "query",
+                        "description": "Record token",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                ],
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/ReportResultResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/report/pdf":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "report-resource"
+                ],
+                "summary": "Get PDF report",
+                "description": "Get the released PDF report for a record.",
+                "operationId": "getPdf",
+                "parameters":
+                [
+                    {
+                        "name": "record",
+                        "in": "query",
+                        "description": "Record token",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "application/pdf":
+                            {
+                                "schema":
+                                {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/report/objects":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "report-resource"
+                ],
+                "summary": "Get report objects",
+                "description": "Return approved report-supporting ECG strips, graph datasets, summaries, annotations, and findings when configured.",
+                "operationId": "getReportObjects",
+                "parameters":
+                [
+                    {
+                        "name": "record",
+                        "in": "query",
+                        "description": "Record token",
+                        "required": true,
+                        "schema":
+                        {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                ],
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "$ref": "#/components/schemas/ReportObjectsResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/":
+        {
+            "get":
+            {
+                "tags":
+                [
+                    "health-check-resource"
+                ],
+                "operationId": "healthCheck",
+                "responses":
+                {
+                    "200":
+                    {
+                        "description": "OK",
+                        "content":
+                        {
+                            "*/*":
+                            {
+                                "schema":
+                                {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components":
+    {
+        "schemas":
+        {
+            "NewRecordRequest":
+            {
+                "type": "object",
+                "description": "New record information",
+                "properties":
+                {
+                    "PatientID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "The patient ID. The record will be created under this patient. Patient information must be created in the system before creating record since we need to link the record to an existing patient. ",
+                        "example": 1,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "ExternalStudyID":
+                    {
+                        "type": "string",
+                        "description": "The external study ID. This is an optional field for the record. ",
+                        "example": "EXT123456"
+                    },
+                    "DeviceSerialNumber":
+                    {
+                        "type": "string",
+                        "description": "The device serial number (Alias DeviceSN) for the record. This is an optional field for the record.",
+                        "example": "SN12345678",
+                        "maxLength": 128,
+                        "minLength": 0
+                    },
+                    "Indications":
+                    {
+                        "type": "string",
+                        "description": "The record indications.",
+                        "example": "syncope, palpitation, etc.",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "OrderingPhysician":
+                    {
+                        "type": "string",
+                        "description": "The ordering physician.",
+                        "example": "Dr. Smith",
+                        "pattern": "^[ a-zA-Z0-9\\u4E00-\\u9FFF·.,-]{1,30}$"
+                    },
+                    "RecordStartTime":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "(Alias StudyStartTime) The record start time (optional). Local source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds and no time-zone offset. Preserve exactly as received; never convert to UTC or another time zone. If the ECG data file contains the start time information, this field will be override by the start time in the ECG data file. Otherwise this field will be used as the record start time and should be provided.",
+                        "example": "2024-01-01T08:00:00Z"
+                    },
+                    "StudyEndTime":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "(Alias StudyEndTime) The record end time (optional). Local source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds and no time-zone offset. Preserve exactly as received; never convert to UTC or another time zone.When both RecordStartTime and RecordEndTime are provided, RecordDuration is calculated from them.",
+                        "example": "2024-01-14T08:00:00Z"
+                    },
+                    "StudyDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Record duration in milliseconds",
+                        "example": 3600000,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "Medication":
+                    {
+                        "type": "string",
+                        "description": "Medication",
+                        "example": "Penicillin",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "RecordingTimeZone":
+                    {
+                        "type": "string",
+                        "description": "The recording time zone (Alias TimeZone), e.g. 'UTC'.",
+                        "example": "UTC"
+                    },
+                    "DeviceManufacturer":
+                    {
+                        "type": "string",
+                        "description": "The device manufacturer/model selected for the record.",
+                        "example": "GE SEER 1000, GE Healthcare",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "LeadConfiguration":
+                    {
+                        "type": "string",
+                        "description": "(Alias Leads) String enumeration: 1L/1C, 3L/1C, 3L/3C, or 5L/2C. The uploaded source must independently match the qualified configuration.",
+                        "example": "1L/1C"
+                    },
+                    "StudyNote":
+                    {
+                        "type": "string",
+                        "description": "Free-text study note, stored as is. Populate StudyNote with the literal value 'Daily' for a Daily study. ZBPro otherwise processes the submission as an ordinary Study.",
+                        "example": "Daily"
+                    }
+                },
+                "required":
+                [
+                    "PatientID"
+                ]
+            },
+            "Patient":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "MRN":
+                    {
+                        "type": "string",
+                        "description": "Medical Record Number (MRN)",
+                        "example": "MRN12345"
+                    },
+                    "FirstName":
+                    {
+                        "type": "string",
+                        "description": "First Name of the patient",
+                        "example": "John",
+                        "pattern": "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+                    },
+                    "MiddleName":
+                    {
+                        "type": "string",
+                        "description": "Middle Name of the patient",
+                        "example": "A.",
+                        "pattern": "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49})?$"
+                    },
+                    "LastName":
+                    {
+                        "type": "string",
+                        "description": "Last Name of the patient",
+                        "example": "Doe",
+                        "pattern": "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+                    },
+                    "BirthDate":
+                    {
+                        "type": "string",
+                        "description": "Birth Date in the format of yyyy-MM-dd",
+                        "example": "1990-01-01",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+                    },
+                    "Gender":
+                    {
+                        "type": "string",
+                        "description": "Gender",
+                        "example": "male",
+                        "pattern": "^(?:[a-zA-Z]{1,6})?$"
+                    },
+                    "PatientID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Patient ID",
+                        "example": 12345,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    }
+                },
+                "required":
+                [
+                    "MRN"
+                ]
+            },
+            "Record":
+            {
+                "type": "object",
+                "description": "Record contains a study metadata and patient information",
+                "properties":
+                {
+                    "status":
+                    {
+                        "type": "string"
+                    },
+                    "CreateDate":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "PatientID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Patient ID",
+                        "example": 12345,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "Patient":
+                    {
+                        "$ref": "#/components/schemas/Patient",
+                        "description": "Patient information"
+                    },
+                    "RecordToken":
+                    {
+                        "type": "string",
+                        "description": "Record Token",
+                        "example": "abcde12345",
+                        "maxLength": 64,
+                        "minLength": 0
+                    },
+                    "OrderingPhysician":
+                    {
+                        "type": "string",
+                        "description": "Ordering physician name",
+                        "example": "Dr. Smith"
+                    },
+                    "RecordStatus":
+                    {
+                        "type": "string",
+                        "description": "Record status: Created, Receiving_Data, Data_Receiving_Failed, Data_Received, Converting_Data, Data_Conversion_Failed, In_Analysis, Analysis_Success, Analysis_Failed, No_Auto_Analysis, Tech_Started, Report_Created, Report_Confirmed, Tech_Restarted, Report_Signed, Report_Received, Archived",
+                        "example": "Created",
+                        "maxLength": 45,
+                        "minLength": 0
+                    },
+                    "RecordStartTime":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "(Alias StudyStartTime) The record start time (optional). Local source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds and no time-zone offset. Preserve exactly as received; never convert to UTC or another time zone. If the ECG data file contains the start time information, this field will be override by the start time in the ECG data file. Otherwise this field will be used as the record start time and should be provided.",
+                        "example": "2024-01-01T08:00:00Z"
+                    },
+                    "StudyEndTime":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "(Alias StudyEndTime) The record end time (optional). Local source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds and no time-zone offset. Preserve exactly as received; never convert to UTC or another time zone.When both RecordStartTime and RecordEndTime are provided, RecordDuration is calculated from them.",
+                        "example": "2024-01-14T08:00:00Z"
+                    },
+                    "StudyDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Record duration in milliseconds",
+                        "example": 3600000,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "DeviceSerialNumber":
+                    {
+                        "type": "string",
+                        "description": "The device serial number (Alias DeviceSN) for the record. This is an optional field for the record.",
+                        "example": "SN12345678",
+                        "maxLength": 128,
+                        "minLength": 0
+                    },
+                    "DeviceManufacturer":
+                    {
+                        "type": "string",
+                        "description": "Device manufacturer/model selected for the record",
+                        "example": "GE SEER 1000, GE Healthcare",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "LeadConfiguration":
+                    {
+                        "type": "string",
+                        "description": "(Alias Leads) String enumeration: 1L/1C, 3L/1C, 3L/3C, or 5L/2C. The uploaded source must independently match the qualified configuration.",
+                        "example": "1L/1C"
+                    },
+                    "Indications":
+                    {
+                        "type": "string",
+                        "description": "The record indications.",
+                        "example": "syncope, palpitation, etc.",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "StudyNote":
+                    {
+                        "type": "string",
+                        "description": "A note for the technician reviewing the record.",
+                        "example": "Daily",
+                        "maxLength": 255,
+                        "minLength": 0
+                    },
+                    "Medication":
+                    {
+                        "type": "string",
+                        "description": "Medication",
+                        "example": "Penicillin",
+                        "maxLength": 1000,
+                        "minLength": 0,
+                        "pattern": "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+                    },
+                    "RecordingTimeZone":
+                    {
+                        "type": "string",
+                        "description": "The recording time zone (Alias TimeZone), e.g. 'UTC'.",
+                        "example": "UTC"
+                    }
+                }
+            },
+            "NewPatientRequest":
+            {
+                "type": "object",
+                "description": "Patient information",
+                "properties":
+                {
+                    "MRN":
+                    {
+                        "type": "string",
+                        "description": "Medical Record Number (MRN)",
+                        "example": "MRN12345"
+                    },
+                    "FirstName":
+                    {
+                        "type": "string",
+                        "description": "First Name of the patient",
+                        "example": "John",
+                        "pattern": "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+                    },
+                    "MiddleName":
+                    {
+                        "type": "string",
+                        "description": "Middle Name of the patient",
+                        "example": "A.",
+                        "pattern": "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49})?$"
+                    },
+                    "LastName":
+                    {
+                        "type": "string",
+                        "description": "Last Name of the patient",
+                        "example": "Doe",
+                        "pattern": "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+                    },
+                    "BirthDate":
+                    {
+                        "type": "string",
+                        "description": "Birth Date in the format of yyyy-MM-dd",
+                        "example": "1990-01-01",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+                    },
+                    "Gender":
+                    {
+                        "type": "string",
+                        "description": "Gender",
+                        "example": "male",
+                        "pattern": "^(?:[a-zA-Z]{1,6})?$"
+                    }
+                },
+                "required":
+                [
+                    "MRN"
+                ]
+            },
+            "FileUploadResponse":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "FileSize":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "CheckMethod":
+                    {
+                        "type": "string"
+                    },
+                    "CheckSum":
+                    {
+                        "type": "string"
+                    },
+                    "RecordToken":
+                    {
+                        "type": "string"
+                    },
+                    "RecordStatus":
+                    {
+                        "type": "string"
+                    }
+                }
+            },
+            "RecordStatusResponse":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "code":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Response code",
+                        "example": 200
+                    },
+                    "body":
+                    {
+                        "type": "string",
+                        "description": "Integration-status alias of the study record",
+                        "example": "Analysis_Success"
+                    },
+                    "PatientID":
+                    {
+                        "type": "string",
+                        "description": "Patient ID associated with the study record",
+                        "example": "2434"
+                    },
+                    "RecordToken":
+                    {
+                        "type": "string",
+                        "description": "Record token used to identify the study record"
+                    },
+                    "RecordStatus":
+                    {
+                        "type": "string",
+                        "description": "Current record workflow status",
+                        "enum":
+                        [
+                            "Created",
+                            "Receiving_Data",
+                            "Data_Received",
+                            "Data_Receiving_Failed",
+                            "Converting_Data",
+                            "Data_Conversion_Failed",
+                            "In_Analysis",
+                            "Analysis_Success",
+                            "Analysis_Failed",
+                            "No_Auto_Analysis",
+                            "Tech_Started",
+                            "Report_Created",
+                            "Report_Confirmed",
+                            "Tech_Restarted",
+                            "Report_Signed",
+                            "Report_Received",
+                            "Archived"
+                        ],
+                        "example": "Analysis_Success"
+                    },
+                    "ReasonCode":
+                    {
+                        "type":
+                        [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Reason code for the current record status; SNR_AT_OR_BELOW_THRESHOLD or null"
+                    },
+                    "Study":
+                    {
+                        "$ref": "#/components/schemas/Record",
+                        "description": "Study record details"
+                    }
+                }
+            },
+            "ApiStatusResponse":
+            {
+                "type": "object",
+                "description": "Identity and customer-facing availability of the deployed API",
+                "properties":
+                {
+                    "service":
+                    {
+                        "type": "string",
+                        "example": "ZBPro Diagnostic API"
+                    },
+                    "productVersion":
+                    {
+                        "type": "string",
+                        "description": "Version of the complete deployed ZBPro product release",
+                        "example": "2.1.0"
+                    },
+                    "apiVersion":
+                    {
+                        "type": "string",
+                        "description": "Version of the customer-facing API contract defined by the controlled OpenAPI specification",
+                        "example": "1.0.0"
+                    },
+                    "buildIdentifier":
+                    {
+                        "type": "string",
+                        "example": "zbpro-diagnostic-2.1.0+build.1234"
+                    },
+                    "softwareIdentification":
+                    {
+                        "$ref": "#/components/schemas/SoftwareIdentification",
+                        "description": "Device identification shown on the Primary Device Label; omitted until a Device Identifier is configured for the release"
+                    },
+                    "environment":
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "development",
+                            "validation",
+                            "production"
+                        ]
+                    }
+                }
+            },
+            "SoftwareIdentification":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "udiDi":
+                    {
+                        "type": "string",
+                        "description": "Device Identifier assigned to the product"
+                    },
+                    "udiPi":
+                    {
+                        "$ref": "#/components/schemas/UdiPi"
+                    },
+                    "fullUdiString":
+                    {
+                        "type": "string",
+                        "description": "Full UDI: Device Identifier followed by the product version",
+                        "example": "(01)00884400336620(14)2.1.0"
+                    }
+                }
+            },
+            "UdiPi":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "softwareVersion":
+                    {
+                        "type": "string",
+                        "example": "2.1.0"
+                    },
+                    "buildNumber":
+                    {
+                        "type": "string"
+                    }
+                }
+            },
+            "ReportResultResponse":
+            {
+                "type": "object",
+                "description": "Report result in JSON format.",
+                "properties":
+                {
+                    "PatientID":
+                    {
+                        "type": "string",
+                        "description": "Patient ID associated with the study record."
+                    },
+                    "RecordToken":
+                    {
+                        "type": "string",
+                        "description": "Record token of the study record."
+                    },
+                    "RecordStatus":
+                    {
+                        "type": "string",
+                        "description": "Current record workflow status.",
+                        "example": "Report_Received"
+                    },
+                    "StudyMeta":
+                    {
+                        "$ref": "#/components/schemas/Record",
+                        "description": "Study record information."
+                    }
+                }
+            },
+            "AnnotationHourlyStatisticsModel":
+            {
+                "type": "object",
+                "description": "Hourly statistics model for ECG analysis.",
+                "properties":
+                {
+                    "status":
+                    {
+                        "type": "string"
+                    },
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Annotation hourly statistics ID",
+                        "example": 12345,
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "RecordId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Record ID",
+                        "example": 67890
+                    },
+                    "AnnotationType":
+                    {
+                        "type": "string",
+                        "description": "Annotation type",
+                        "example": "Algorithm"
+                    },
+                    "AnnotationName":
+                    {
+                        "type": "string",
+                        "description": "Annotation name",
+                        "example": "HourlySummary"
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Start timestamp in milliseconds",
+                        "example": 1609459200000
+                    },
+                    "StartTimestampString":
+                    {
+                        "type": "string",
+                        "description": "Start timestamp as string",
+                        "example": "2021-01-01 00:00:00"
+                    },
+                    "StopTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Stop timestamp in milliseconds",
+                        "example": 1609462800000
+                    },
+                    "TestDuration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Test duration in seconds",
+                        "example": 3600
+                    },
+                    "TestDurationString":
+                    {
+                        "type": "string",
+                        "description": "Test duration as string",
+                        "example": "1h 0m"
+                    },
+                    "ArtifactDuration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Artifact duration in seconds",
+                        "example": 120
+                    },
+                    "AnalysisDuration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Analysis duration in seconds",
+                        "example": 3480
+                    },
+                    "AnalysisDurationString":
+                    {
+                        "type": "string",
+                        "description": "Analysis duration as string",
+                        "example": "58m 0s"
+                    },
+                    "TotalBeats":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Total beats count",
+                        "example": 4200
+                    },
+                    "N_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Normal beats count",
+                        "example": 4000
+                    },
+                    "AverageHR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Average heart rate",
+                        "example": 70
+                    },
+                    "Minute_MaxHR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Maximum heart rate per minute",
+                        "example": 120
+                    },
+                    "Minute_MinHR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Minimum heart rate per minute",
+                        "example": 50
+                    },
+                    "Minute_MaxHR_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of maximum heart rate",
+                        "example": 1609460000000
+                    },
+                    "Minute_MinHR_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of minimum heart rate",
+                        "example": 1609461000000
+                    },
+                    "Minute_AverageHR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Average heart rate per minute",
+                        "example": 70
+                    },
+                    "VEB_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular ectopic beats count",
+                        "example": 150
+                    },
+                    "VEB_Burden":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Ventricular ectopic beats burden percentage",
+                        "example": 3.5
+                    },
+                    "VEB_Burden_String":
+                    {
+                        "type": "string",
+                        "description": "Ventricular ectopic beats burden as string",
+                        "example": "3.5%"
+                    },
+                    "VEB_Isolated_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Isolated ventricular ectopic beats count",
+                        "example": 100
+                    },
+                    "VEB_Couplet_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular couplet episodes count",
+                        "example": 10
+                    },
+                    "VEB_Couplet_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular couplet beats count",
+                        "example": 20
+                    },
+                    "VEB_Bigeminy_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular bigeminy episodes count",
+                        "example": 5
+                    },
+                    "VEB_Bigeminy_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular bigeminy beats count",
+                        "example": 10
+                    },
+                    "VEB_Trigeminy_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular trigeminy episodes count",
+                        "example": 3
+                    },
+                    "VEB_Trigeminy_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular trigeminy beats count",
+                        "example": 9
+                    },
+                    "VT_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular tachycardia episodes count",
+                        "example": 2
+                    },
+                    "VT_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Ventricular tachycardia beats count",
+                        "example": 50
+                    },
+                    "SVEB_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular ectopic beats count",
+                        "example": 200
+                    },
+                    "SVEB_Burden":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Supraventricular ectopic beats burden percentage",
+                        "example": 4.5
+                    },
+                    "SVEB_Burden_String":
+                    {
+                        "type": "string",
+                        "description": "Supraventricular ectopic beats burden as string",
+                        "example": "4.5%"
+                    },
+                    "SVEB_Isolated_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Isolated supraventricular ectopic beats count",
+                        "example": 150
+                    },
+                    "SVEB_Couplet_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular couplet episodes count",
+                        "example": 15
+                    },
+                    "SVEB_Couplet_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular couplet beats count",
+                        "example": 30
+                    },
+                    "SVEB_Bigeminy_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular bigeminy episodes count",
+                        "example": 8
+                    },
+                    "SVEB_Bigeminy_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular bigeminy beats count",
+                        "example": 16
+                    },
+                    "SVEB_Trigeminy_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular trigeminy episodes count",
+                        "example": 5
+                    },
+                    "SVEB_Trigeminy_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular trigeminy beats count",
+                        "example": 15
+                    },
+                    "SVT_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular tachycardia episodes count",
+                        "example": 3
+                    },
+                    "SVT_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Supraventricular tachycardia beats count",
+                        "example": 75
+                    },
+                    "SDNN":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "SDNN - Standard Deviation of NN intervals in milliseconds",
+                        "example": 50.5
+                    },
+                    "Pause_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Pause episodes count",
+                        "example": 2
+                    },
+                    "Pause_BeatsCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Pause beats count",
+                        "example": 2
+                    },
+                    "Longest_RR_Duration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Longest RR interval duration in milliseconds",
+                        "example": 2500
+                    },
+                    "Longest_RR_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of longest RR interval",
+                        "example": 1609460500000
+                    },
+                    "Afib_Episodes":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Atrial fibrillation episodes count",
+                        "example": 1
+                    },
+                    "Afib_Duration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Atrial fibrillation duration in seconds",
+                        "example": 300
+                    },
+                    "Afib_Burden":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Atrial fibrillation burden percentage",
+                        "example": 8.3
+                    },
+                    "Afib_Burden_String":
+                    {
+                        "type": "string",
+                        "description": "Atrial fibrillation burden as string",
+                        "example": "8.3%"
+                    },
+                    "Total_RR_Intervals":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Total RR intervals count",
+                        "example": 4200
+                    },
+                    "Sum_RR_Intervals":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Sum of all RR intervals in milliseconds",
+                        "example": 3600000
+                    },
+                    "Average_RR_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Average RR interval in milliseconds",
+                        "example": 857
+                    },
+                    "Max_RR_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Maximum RR interval in milliseconds",
+                        "example": 1500
+                    },
+                    "Max_RR_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of maximum RR interval",
+                        "example": 1609460800000
+                    },
+                    "Min_RR_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Minimum RR interval in milliseconds",
+                        "example": 400
+                    },
+                    "Min_RR_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of minimum RR interval",
+                        "example": 1609461200000
+                    },
+                    "Total_NN_Intervals":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Total NN intervals count (normal-to-normal)",
+                        "example": 4000
+                    },
+                    "Sum_NN_Intervals":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Sum of all NN intervals in milliseconds",
+                        "example": 3428000
+                    },
+                    "Average_NN_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Average NN interval in milliseconds",
+                        "example": 857
+                    },
+                    "Max_NN_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Maximum NN interval in milliseconds",
+                        "example": 1200
+                    },
+                    "Max_NN_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of maximum NN interval",
+                        "example": 1609461000000
+                    },
+                    "Min_NN_Interval":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Minimum NN interval in milliseconds",
+                        "example": 500
+                    },
+                    "Min_NN_Timestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Timestamp of minimum NN interval",
+                        "example": 1609461500000
+                    },
+                    "Note":
+                    {
+                        "type": "string",
+                        "description": "Additional notes"
+                    },
+                    "CreateDate":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Creation date"
+                    },
+                    "LastUpdate":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Last update date"
+                    },
+                    "Status":
+                    {
+                        "type": "string",
+                        "description": "Status",
+                        "example": "Active"
+                    }
+                }
+            },
+            "EcgStrip":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "Category":
+                    {
+                        "type": "string"
+                    },
+                    "EventStartTimeStamp":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "EventDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "PlotStartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "PlotDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "HR":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "Comments":
+                    {
+                        "type": "string"
+                    },
+                    "LeftAnnotation":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    "RightAnnotation":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    "PatientTriggeredEvents":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/SingleEventModel"
+                        }
+                    },
+                    "ReportHasEvents":
+                    {
+                        "$ref": "#/components/schemas/ReportHasEvents"
+                    },
+                    "OriginalEventData":
+                    {
+                        "$ref": "#/components/schemas/SingleEventModel"
+                    },
+                    "RecordHasEvents":
+                    {
+                        "$ref": "#/components/schemas/RecordHasEvents"
+                    }
+                }
+            },
+            "RecordHasEvents":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "status":
+                    {
+                        "type": "string"
+                    },
+                    "CreateDate":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "EventTypeId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "RecordId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "Duration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "Beat2BeatDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0
+                    },
+                    "TriggerByUserId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "TriggerByPatientId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "HeartRate":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "ReviewedBy":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "IsSinus":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "BeatCount":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "Symptoms":
+                    {
+                        "type": "string"
+                    },
+                    "EventName":
+                    {
+                        "type": "string"
+                    },
+                    "Activities":
+                    {
+                        "type": "string"
+                    },
+                    "Channel":
+                    {
+                        "type": "string"
+                    },
+                    "STMagnitude":
+                    {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "Color":
+                    {
+                        "type": "string"
+                    },
+                    "HasReport":
+                    {
+                        "type": "boolean"
+                    },
+                    "AssociatedWithRecordHasEventsId":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "NeedToReview":
+                    {
+                        "type": "boolean"
+                    },
+                    "IsUpdating":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "NeedHumanReview":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "OnsetStripStartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "OnsetStripHR":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "FastestStripStartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "FastestStripHR":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "OffsetStripStartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "OffsetStripHR":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "ReportEventsPrint":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "AF":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    },
+                    "VT":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    },
+                    "AVBlock":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    },
+                    "Pause":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    },
+                    "SVT":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    },
+                    "PatientTriggeredEvent":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/RecordHasEvents"
+                        }
+                    }
+                }
+            },
+            "ReportHasEvents":
+            {
+                "type": "object",
+                "description": "ECG event information included in a report.",
+                "properties":
+                {
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Report event ID",
+                        "example": 12345
+                    },
+                    "RecordId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Record ID",
+                        "example": 67890
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Start timestamp of the event"
+                    },
+                    "BeatTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Exact timestamp of the reported beat"
+                    },
+                    "EventStartTimeStamp":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Event start timestamp"
+                    },
+                    "PlotStartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Plot start timestamp"
+                    },
+                    "Duration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Duration of this ReportHasEvents in milliseconds. Default: 10,000ms.",
+                        "example": 10000
+                    },
+                    "HighlightStartTimestamp":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Highlighted segment start timestamp"
+                    },
+                    "HighlightDuration":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Highlighted segment duration in milliseconds"
+                    },
+                    "EventTypeId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Event type ID",
+                        "example": 1
+                    },
+                    "EventName":
+                    {
+                        "type": "string",
+                        "description": "Event name",
+                        "example": "Ventricular Tachycardia"
+                    },
+                    "MorphologyImageContent":
+                    {
+                        "type": "string",
+                        "description": "Morphology image content"
+                    },
+                    "Image":
+                    {
+                        "type": "string",
+                        "description": "Image data"
+                    },
+                    "SummaryImage":
+                    {
+                        "type": "string",
+                        "description": "Summary image data"
+                    },
+                    "Activities":
+                    {
+                        "type": "string",
+                        "description": "Activities during the event"
+                    },
+                    "Symptoms":
+                    {
+                        "type": "string",
+                        "description": "Symptoms during the event"
+                    },
+                    "StripTitle":
+                    {
+                        "type": "string",
+                        "description": "Strip title",
+                        "example": "VT Episode"
+                    },
+                    "Comments":
+                    {
+                        "type": "string",
+                        "description": "Comments about the event"
+                    },
+                    "MajorChannel":
+                    {
+                        "type": "string",
+                        "description": "Major channel for ECG display",
+                        "example": "Lead II"
+                    },
+                    "RefChannel":
+                    {
+                        "type": "string",
+                        "description": "Reference channel for ECG display",
+                        "example": "Lead I"
+                    },
+                    "ClusterCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Cluster count",
+                        "example": 5
+                    },
+                    "AmplitudeGain":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Amplitude gain setting",
+                        "example": 10.0
+                    },
+                    "PaperSpeed":
+                    {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Paper speed in mm/s",
+                        "example": 25.0
+                    },
+                    "Notes":
+                    {
+                        "type": "string",
+                        "description": "Additional notes"
+                    },
+                    "HR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Heart rate during the event",
+                        "example": 120
+                    },
+                    "StripType":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Strip type",
+                        "example": 1
+                    },
+                    "DisplayEventTypeIds":
+                    {
+                        "type": "string",
+                        "description": "Display event type IDs",
+                        "example": "1,2,3"
+                    },
+                    "Label":
+                    {
+                        "type": "string",
+                        "description": "Event label",
+                        "example": "VT"
+                    },
+                    "DisplayEventTypeNames":
+                    {
+                        "type": "array",
+                        "description": "Display event type names",
+                        "items":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    "RecordHasEventsId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Record has events ID",
+                        "example": 54321
+                    },
+                    "MorphologyId":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Morphology ID",
+                        "example": 1
+                    },
+                    "IsShowSummary":
+                    {
+                        "type": "boolean",
+                        "description": "Show summary flag"
+                    },
+                    "IsShowLorenzPlot":
+                    {
+                        "type": "boolean",
+                        "description": "Show Lorenz plot flag"
+                    },
+                    "IsShowDensityPlot":
+                    {
+                        "type": "boolean",
+                        "description": "Show density plot flag"
+                    },
+                    "ImageCreateDate":
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Image creation date"
+                    },
+                    "Sort":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Sort order",
+                        "example": 1
+                    },
+                    "Color":
+                    {
+                        "type": "string",
+                        "description": "Color for display",
+                        "example": "#FF0000"
+                    },
+                    "StripImageBase64":
+                    {
+                        "type": "string",
+                        "description": "Strip image in Base64 encoding"
+                    },
+                    "StripImageMimeType":
+                    {
+                        "type": "string",
+                        "description": "Strip image MIME type",
+                        "example": "image/png"
+                    },
+                    "StripImageSize":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Strip image size in bytes",
+                        "example": 2048
+                    }
+                }
+            },
+            "ReportObjectsResponse":
+            {
+                "type": "object",
+                "description": "Report objects in JSON format",
+                "properties":
+                {
+                    "Version":
+                    {
+                        "type": "string",
+                        "description": "Schema version of the report objects JSON",
+                        "example": "v1"
+                    },
+                    "PatientID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Patient ID",
+                        "example": 67890
+                    },
+                    "PatientToken":
+                    {
+                        "type": "string",
+                        "description": "Patient Token",
+                        "example": "abc123xyz"
+                    },
+                    "Results":
+                    {
+                        "type": "string",
+                        "description": "Report results summary"
+                    },
+                    "IsNoisyECGData":
+                    {
+                        "type": "boolean",
+                        "description": "Indicates whether the ECG data is noisy",
+                        "example": false
+                    },
+                    "OrderingPhysician":
+                    {
+                        "type": "string",
+                        "description": "Ordering physician name",
+                        "example": "Dr. Smith"
+                    },
+                    "Events":
+                    {
+                        "$ref": "#/components/schemas/ReportEventsPrint",
+                        "description": "Report events for printing"
+                    },
+                    "ReportTemplate":
+                    {
+                        "$ref": "#/components/schemas/ReportTemplate",
+                        "description": "Report template configuration"
+                    },
+                    "ReportTemplateId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Report template ID",
+                        "example": 12345
+                    },
+                    "CGOrgID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Clinical group ID",
+                        "example": 13579
+                    },
+                    "TemplateId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Template ID",
+                        "example": 98765
+                    },
+                    "SGOrgID":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Service group ID",
+                        "example": 24680
+                    },
+                    "TimeZone":
+                    {
+                        "type": "string",
+                        "description": "Time zone",
+                        "example": "America/New_York"
+                    },
+                    "Medication":
+                    {
+                        "type": "string",
+                        "description": "Patient medication information"
+                    },
+                    "RecordToken":
+                    {
+                        "type": "string",
+                        "description": "Record Token",
+                        "example": "abcde12345"
+                    },
+                    "Indications":
+                    {
+                        "type": "string",
+                        "description": "Clinical indications for the recording"
+                    },
+                    "SGOrgName":
+                    {
+                        "type": "string",
+                        "description": "Service group organization name",
+                        "example": "Cardiology Services"
+                    },
+                    "LastName":
+                    {
+                        "type": "string",
+                        "description": "Patient last name",
+                        "example": "Doe"
+                    },
+                    "FirstName":
+                    {
+                        "type": "string",
+                        "description": "Patient first name",
+                        "example": "John"
+                    },
+                    "MRN":
+                    {
+                        "type": "string",
+                        "description": "Medical Record Number",
+                        "example": "MRN123456"
+                    },
+                    "Gender":
+                    {
+                        "type": "string",
+                        "description": "Patient gender",
+                        "example": "Male"
+                    },
+                    "BirthDate":
+                    {
+                        "type": "string",
+                        "description": "Patient birth date",
+                        "example": "1990-01-15"
+                    },
+                    "ClinicalFindings":
+                    {
+                        "type": "string",
+                        "description": "Clinical findings from the ECG analysis"
+                    },
+                    "FinalInterpretation":
+                    {
+                        "type": "string",
+                        "description": "Final interpretation of the ECG report"
+                    },
+                    "DeviceSerialNumber":
+                    {
+                        "type": "string",
+                        "description": "Device serial number",
+                        "example": "SN1234567890"
+                    },
+                    "Pacemaker":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Pacemaker indicator",
+                        "example": 0
+                    },
+                    "CGOrgName":
+                    {
+                        "type": "string",
+                        "description": "Clinical group organization name",
+                        "example": "Heart Center"
+                    },
+                    "Technician":
+                    {
+                        "type": "string",
+                        "description": "Technician name",
+                        "example": "Jane Smith"
+                    },
+                    "DeptInfo":
+                    {
+                        "type": "string",
+                        "description": "Department information"
+                    },
+                    "EcgStrip":
+                    {
+                        "type": "array",
+                        "description": "ECG strip events for the report",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/ReportHasEvents"
+                        }
+                    },
+                    "ReportMetrics":
+                    {
+                        "type": "object",
+                        "additionalProperties":
+                        {
+                            "type": "string"
+                        },
+                        "description": "Report metrics mapped by metric type"
+                    },
+                    "DisplayCharts":
+                    {
+                        "type": "string",
+                        "description": "Display charts configuration"
+                    },
+                    "IsShowBeatHourTable":
+                    {
+                        "type": "boolean",
+                        "description": "Whether to show the beat-per-hour summary table",
+                        "example": true
+                    },
+                    "IsShowHRDensityPlot":
+                    {
+                        "type": "boolean",
+                        "description": "Whether to show HR density plot",
+                        "example": true
+                    },
+                    "ReportPlotHRRange":
+                    {
+                        "type": "string",
+                        "description": "Heart rate plot range as comma-separated string, e.g. \"25,150\"",
+                        "example": "25,150"
+                    },
+                    "ReportPlotHRRangeArray":
+                    {
+                        "type": "array",
+                        "description": "Heart rate plot range array, e.g. [25, 150]",
+                        "example":
+                        [
+                            25,
+                            150
+                        ],
+                        "items":
+                        {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    "HeartRateHourlyBurden":
+                    {
+                        "description": "Hourly heart rate by hour start timestamp: {\"<timestamp>\": {CountOfRRIntervals, SumOfRRIntervals, MinHR, AverageHR, MaxHR}}"
+                    },
+                    "AFHourlyBurden":
+                    {
+                        "description": "Hourly AF burden by hour start timestamp: {\"<timestamp>\": {CountOfEpisodes, HourlyBurden, StartTimestamp, StopTimestamp, TotalAnalysisDurationOfThisHour, TotalDuration}}"
+                    },
+                    "SVEHourlyBurden":
+                    {
+                        "description": "Hourly SVE burden by hour start timestamp: {\"<timestamp>\": {EctopicBeats, HourlyBurden, StartTimestamp, StopTimestamp, TotalBeats}}"
+                    },
+                    "VEHourlyBurden":
+                    {
+                        "description": "Hourly VE burden by hour start timestamp: {\"<timestamp>\": {EctopicBeats, HourlyBurden, StartTimestamp, StopTimestamp, TotalBeats}}"
+                    },
+                    "TotalBeats":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Total beats in the recording",
+                        "example": 1000
+                    },
+                    "TachyBeats":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Number of tachycardic beats",
+                        "example": 50
+                    },
+                    "BradyBeats":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Number of bradycardic beats",
+                        "example": 20
+                    },
+                    "HRDensityPlot":
+                    {
+                        "description": "Heart rate density plot: [[timestamp, heartRate], ...] or the compact int32-delta-bpm-v1 encoded object"
+                    },
+                    "EcgStrips":
+                    {
+                        "type": "array",
+                        "description": "ECG strips for the report",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/EcgStrip"
+                        }
+                    },
+                    "SummaryEcgStrips":
+                    {
+                        "type": "array",
+                        "description": "Summary ECG strips for report summary",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/SummaryEcgStrip"
+                        }
+                    },
+                    "SummaryImageList":
+                    {
+                        "type": "array",
+                        "description": "Summary images associated with the report",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/SummaryImage"
+                        }
+                    },
+                    "PatientAge":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Patient age calculated from birth date and record start time",
+                        "example": 45
+                    }
+                }
+            },
+            "ReportTemplate":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "status":
+                    {
+                        "type": "string"
+                    },
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "maximum": 9223372036854775807,
+                        "minimum": 1
+                    },
+                    "Name":
+                    {
+                        "type": "string"
+                    },
+                    "Content":
+                    {
+                        "type": "string"
+                    },
+                    "Description":
+                    {
+                        "type": "string"
+                    },
+                    "CreateDate":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "LastUpdate":
+                    {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "Status":
+                    {
+                        "type": "string"
+                    }
+                }
+            },
+            "SingleEventHRValue":
+            {
+                "type": "object",
+                "description": "Derived heart-rate statistics for a single ECG event.",
+                "properties":
+                {}
+            },
+            "SingleEventModel":
+            {
+                "type": "object",
+                "description": "Single ECG event with annotation and derived values.",
+                "properties":
+                {
+                    "EventId":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "EventName":
+                    {
+                        "type": "string",
+                        "enum":
+                        [
+                            "NSR",
+                            "Tachy",
+                            "Brady",
+                            "Pause",
+                            "SVT",
+                            "AFib",
+                            "AFL",
+                            "SVBi",
+                            "SVTri",
+                            "SVc",
+                            "SVERun",
+                            "AVJ",
+                            "AVB2M1",
+                            "AVB2M2",
+                            "AVB3",
+                            "VT",
+                            "VFib",
+                            "VBi",
+                            "VTri",
+                            "Vc",
+                            "IVR",
+                            "PatientTriggeredEvent",
+                            "Artifact",
+                            "Unclassified",
+                            "LongRR",
+                            "V",
+                            "S",
+                            "N",
+                            "Q",
+                            "MaxHR",
+                            "MinHR",
+                            "LongestRR",
+                            "Noise",
+                            "Paced",
+                            "SA",
+                            "Custom",
+                            "AVB2",
+                            "AVB1",
+                            "PE",
+                            "VFL",
+                            "VER",
+                            "AF",
+                            "ManualStrips",
+                            "MinuteStrips",
+                            "STElevation",
+                            "STDepression",
+                            "STChange",
+                            "B",
+                            "R",
+                            "K",
+                            "O",
+                            "L",
+                            "J",
+                            "G",
+                            "E",
+                            "F",
+                            "W",
+                            "H",
+                            "AER",
+                            "JBi",
+                            "JTri",
+                            "JT",
+                            "JER",
+                            "A"
+                        ]
+                    },
+                    "TriggerMethod":
+                    {
+                        "type": "string",
+                        "description": "How the event was triggered.",
+                        "enum":
+                        [
+                            "Algorithm",
+                            "Patient",
+                            "Technician"
+                        ]
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "Duration":
+                    {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "Annotation":
+                    {
+                        "type": "string",
+                        "description": "User annotation for the event."
+                    },
+                    "PrintFlag":
+                    {
+                        "type": "boolean",
+                        "description": "Whether the event should be printed."
+                    },
+                    "HR":
+                    {
+                        "$ref": "#/components/schemas/SingleEventHRValue",
+                        "description": "Derived heart-rate statistics for the event."
+                    },
+                    "PatientEvents":
+                    {
+                        "type": "array",
+                        "items":
+                        {
+                            "$ref": "#/components/schemas/SingleEventModel"
+                        },
+                        "uniqueItems": true,
+                        "writeOnly": true
+                    },
+                    "Beats":
+                    {
+                        "type": "object",
+                        "additionalProperties":
+                        {
+                            "type": "string"
+                        },
+                        "writeOnly": true
+                    },
+                    "Symptoms":
+                    {
+                        "type": "string",
+                        "description": "Symptoms associated with the event."
+                    },
+                    "Activities":
+                    {
+                        "type": "string",
+                        "description": "Activities associated with the event."
+                    },
+                    "Status":
+                    {
+                        "type": "string",
+                        "description": "Current event status."
+                    },
+                    "Color":
+                    {
+                        "type": "string",
+                        "description": "Event display color."
+                    },
+                    "HeartRate":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Heart rate value for the event."
+                    },
+                    "IsSinus":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Whether the event is sinus."
+                    },
+                    "StopTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "SummaryEcgStrip":
+            {
+                "type": "object",
+                "description": "Summary information for an ECG strip used in reports",
+                "properties":
+                {
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Unique identifier for the ECG strip",
+                        "example": 19060
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Start timestamp of the strip (epoch millis)",
+                        "example": 1781039895625
+                    },
+                    "EventStartTimeStamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Event start timestamp (epoch millis)",
+                        "example": 1781039900625
+                    },
+                    "PlotStartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Plot start timestamp (epoch millis)",
+                        "example": 1781039895625
+                    },
+                    "Duration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Duration of the event in milliseconds",
+                        "example": 3426343
+                    },
+                    "EventName":
+                    {
+                        "type": "string",
+                        "description": "Event name/category",
+                        "example": "AFib"
+                    },
+                    "Activities":
+                    {
+                        "type": "string",
+                        "description": "Related activities notes"
+                    },
+                    "Symptoms":
+                    {
+                        "type": "string",
+                        "description": "Patient reported symptoms"
+                    },
+                    "StripTitle":
+                    {
+                        "type": "string",
+                        "description": "Title of the strip shown in reports",
+                        "example": "Atrial Fibrillation (onset)"
+                    },
+                    "Comments":
+                    {
+                        "type": "string",
+                        "description": "Additional comments for the strip"
+                    },
+                    "MajorChannel":
+                    {
+                        "type": "string",
+                        "description": "Primary ECG channel for the strip",
+                        "example": "ii"
+                    },
+                    "ClusterCount":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Cluster count associated with this strip",
+                        "example": 3911
+                    },
+                    "Notes":
+                    {
+                        "type": "string",
+                        "description": "Notes for the strip"
+                    },
+                    "HR":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Heart rate at the event (bpm)",
+                        "example": 61
+                    },
+                    "Label":
+                    {
+                        "type": "string",
+                        "description": "Label for the strip (e.g., onset)",
+                        "example": "onset"
+                    },
+                    "IsShowSummary":
+                    {
+                        "type": "boolean",
+                        "description": "Whether to show summary for this strip",
+                        "example": false
+                    },
+                    "IsShowLorenzPlot":
+                    {
+                        "type": "boolean",
+                        "description": "Whether to show Lorenz plot for this strip",
+                        "example": false
+                    },
+                    "IsShowDensityPlot":
+                    {
+                        "type": "boolean",
+                        "description": "Whether to show density plot for this strip",
+                        "example": false
+                    },
+                    "Sort":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Sort order of the strip",
+                        "example": 0
+                    },
+                    "StripDuration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Duration of the displayed strip segment",
+                        "example": 3426343
+                    },
+                    "Category":
+                    {
+                        "type": "string",
+                        "description": "Category of the strip"
+                    },
+                    "RightAnnotation":
+                    {
+                        "type": "array",
+                        "description": "Right side annotations for the strip",
+                        "items":
+                        {
+                            "type": "string"
+                        }
+                    },
+                    "LeftAnnotation":
+                    {
+                        "type": "array",
+                        "description": "Left side annotations for the strip",
+                        "items":
+                        {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "SummaryImage":
+            {
+                "type": "object",
+                "description": "Summary image metadata used in report generation",
+                "properties":
+                {
+                    "Id":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Unique identifier for the summary image",
+                        "example": 1478
+                    },
+                    "RecordId":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Associated record identifier",
+                        "example": 4964
+                    },
+                    "Category":
+                    {
+                        "type": "string",
+                        "description": "Category of the summary image",
+                        "example": "AFib"
+                    },
+                    "SummaryType":
+                    {
+                        "type": "string",
+                        "description": "Type of summary (e.g., Fastest, Longest)",
+                        "example": "Fastest"
+                    },
+                    "ImageData":
+                    {
+                        "type": "string",
+                        "description": "Base64-encoded image data"
+                    },
+                    "StartTimestamp":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Start timestamp for the image (epoch millis)",
+                        "example": 1781110407859
+                    },
+                    "Duration":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Duration of the image clip in milliseconds",
+                        "example": 8000
+                    },
+                    "AmplitudeGain":
+                    {
+                        "type": "integer",
+                        "format": "int32",
+                        "description": "Amplitude gain used when capturing the image",
+                        "example": 2
+                    },
+                    "Channel":
+                    {
+                        "type": "string",
+                        "description": "ECG channel used for the image",
+                        "example": "ii"
+                    },
+                    "CreateDate":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Creation timestamp (epoch millis)",
+                        "example": 1782941046754
+                    },
+                    "LastUpdate":
+                    {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Last update timestamp (epoch millis)",
+                        "example": 1782941046754
+                    }
+                }
+            }
+        },
+        "securitySchemes":
+        {
+            "bearerAuth":
+            {
+                "type": "http",
+                "name": "bearerAuth",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

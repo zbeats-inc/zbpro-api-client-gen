@@ -1,0 +1,2846 @@
+openapi: 3.1.0
+info:
+  description: ZBPro Diagnostic API
+  title: ZBPro Diagnostic API
+  version: 2.2.0
+servers:
+- url: /
+security:
+- bearerAuth: []
+paths:
+  /api/study/create:
+    post:
+      description: Creates a study record — identical to POST /record.
+      operationId: createStudy
+      parameters:
+      - explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          minLength: 1
+          pattern: "^[\\x21-\\x7E]{1,128}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewRecordRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Record"
+          description: OK
+      summary: Create study record (alias)
+      tags:
+      - record-resource
+      x-content-type: application/json
+      x-accepts:
+      - '*/*'
+  /api/record:
+    post:
+      description: Create a new study record for the authenticated user.
+      operationId: addNewRecord
+      parameters:
+      - explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          minLength: 1
+          pattern: "^[\\x21-\\x7E]{1,128}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewRecordRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Record"
+          description: OK
+      summary: Create record
+      tags:
+      - record-resource
+      x-content-type: application/json
+      x-accepts:
+      - '*/*'
+  /api/patient:
+    post:
+      description: Create a new patient
+      operationId: add
+      parameters:
+      - explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          minLength: 1
+          pattern: "^[\\x21-\\x7E]{1,128}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewPatientRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Patient"
+          description: OK
+      summary: Create patient
+      tags:
+      - patient-resource
+      x-content-type: application/json
+      x-accepts:
+      - '*/*'
+  /api/patient/create:
+    post:
+      description: Creates a patient record — delegates to POST /patient.
+      operationId: createPatient
+      parameters:
+      - explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          minLength: 1
+          pattern: "^[\\x21-\\x7E]{1,128}$"
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewPatientRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Patient"
+          description: OK
+      summary: Create patient (alias)
+      tags:
+      - patient-resource
+      x-content-type: application/json
+      x-accepts:
+      - '*/*'
+  /api/file:
+    post:
+      description: "Uploads one or more ECG data files to a record. Supported formats:\
+        \ MIT-BIH (*.hea, *.dat), EDF (*.edf), and ISHNE. The request supports both\
+        \ application/octet-stream and multipart/form-data content types."
+      operationId: receiveFile
+      parameters:
+      - description: Record Token
+        explode: true
+        in: query
+        name: record
+        required: true
+        schema:
+          type: string
+        style: form
+      - description: "File type, supported types: mit (*.hea, *.dat), edf and ishne"
+        explode: true
+        in: query
+        name: type
+        required: true
+        schema:
+          type: string
+        style: form
+      - description: File name to be uploaded
+        explode: true
+        in: query
+        name: name
+        required: false
+        schema:
+          type: string
+        style: form
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/receiveFile_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileUploadResponse"
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FileUploadResponse"
+          description: OK
+      summary: ECG File Upload
+      tags:
+      - receive-file-resource
+      x-content-type: multipart/form-data
+      x-accepts:
+      - '*/*'
+      - application/json
+  /api/study/status:
+    get:
+      description: Check and return the study record status for the supplied record
+        token.
+      operationId: studyStatus
+      parameters:
+      - description: Record token (query parameter 'record')
+        explode: true
+        in: query
+        name: record
+        required: true
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RecordStatusResponse"
+          description: OK
+      summary: Get study status
+      tags:
+      - record-resource
+      x-accepts:
+      - '*/*'
+  /api/status:
+    get:
+      operationId: getStatus
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiStatusResponse"
+          description: Service is available or degraded
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiStatusResponse"
+          description: Service is unavailable
+      security:
+      - bearerAuth: []
+      summary: Get deployed API identity and availability
+      tags:
+      - Status
+      x-accepts:
+      - application/json
+  /api/report/result:
+    get:
+      description: Return structured automated-analysis results when the applicable
+        processing status permits retrieval.
+      operationId: getReportResult
+      parameters:
+      - description: Record token
+        explode: true
+        in: query
+        name: record
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportResultResponse"
+          description: OK
+      summary: Get report result
+      tags:
+      - report-resource
+      x-accepts:
+      - '*/*'
+  /api/report/pdf:
+    get:
+      description: Get the released PDF report for a record.
+      operationId: getPdf
+      parameters:
+      - description: Record token
+        explode: true
+        in: query
+        name: record
+        required: true
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                format: binary
+                type: string
+          description: OK
+      summary: Get PDF report
+      tags:
+      - report-resource
+      x-accepts:
+      - application/pdf
+  /api/report/objects:
+    get:
+      description: "Return approved report-supporting ECG strips, graph datasets,\
+        \ summaries, annotations, and findings when configured."
+      operationId: getReportObjects
+      parameters:
+      - description: Record token
+        explode: true
+        in: query
+        name: record
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportObjectsResponse"
+          description: OK
+      summary: Get report objects
+      tags:
+      - report-resource
+      x-accepts:
+      - '*/*'
+  /:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+          description: OK
+      tags:
+      - health-check-resource
+      x-accepts:
+      - '*/*'
+components:
+  schemas:
+    NewRecordRequest:
+      description: New record information
+      example:
+        PatientID: 1
+        ExternalStudyID: EXT123456
+        DeviceSerialNumber: SN12345678
+        Indications: "syncope, palpitation, etc."
+        OrderingPhysician: Dr. Smith
+        RecordStartTime: 2024-01-01T08:00:00Z
+        StudyEndTime: 2024-01-14T08:00:00Z
+        StudyDuration: 3600000
+        Medication: Penicillin
+        RecordingTimeZone: UTC
+        DeviceManufacturer: "GE SEER 1000, GE Healthcare"
+        LeadConfiguration: 1L/1C
+        StudyNote: Daily
+      properties:
+        PatientID:
+          description: 'The patient ID. The record will be created under this patient.
+            Patient information must be created in the system before creating record
+            since we need to link the record to an existing patient. '
+          example: 1
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        ExternalStudyID:
+          description: 'The external study ID. This is an optional field for the record. '
+          example: EXT123456
+          type: string
+        DeviceSerialNumber:
+          description: The device serial number (Alias DeviceSN) for the record. This
+            is an optional field for the record.
+          example: SN12345678
+          maxLength: 128
+          minLength: 0
+          type: string
+        Indications:
+          description: The record indications.
+          example: "syncope, palpitation, etc."
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        OrderingPhysician:
+          description: The ordering physician.
+          example: Dr. Smith
+          pattern: "^[ a-zA-Z0-9\\u4E00-\\u9FFF·.,-]{1,30}$"
+          type: string
+        RecordStartTime:
+          description: "(Alias StudyStartTime) The record start time (optional). Local\
+            \ source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds\
+            \ and no time-zone offset. Preserve exactly as received; never convert\
+            \ to UTC or another time zone. If the ECG data file contains the start\
+            \ time information, this field will be override by the start time in the\
+            \ ECG data file. Otherwise this field will be used as the record start\
+            \ time and should be provided."
+          example: 2024-01-01T08:00:00Z
+          format: date-time
+          type: string
+        StudyEndTime:
+          description: "(Alias StudyEndTime) The record end time (optional). Local\
+            \ source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds\
+            \ and no time-zone offset. Preserve exactly as received; never convert\
+            \ to UTC or another time zone.When both RecordStartTime and RecordEndTime\
+            \ are provided, RecordDuration is calculated from them."
+          example: 2024-01-14T08:00:00Z
+          format: date-time
+          type: string
+        StudyDuration:
+          description: Record duration in milliseconds
+          example: 3600000
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        Medication:
+          description: Medication
+          example: Penicillin
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        RecordingTimeZone:
+          description: "The recording time zone (Alias TimeZone), e.g. 'UTC'."
+          example: UTC
+          type: string
+        DeviceManufacturer:
+          description: The device manufacturer/model selected for the record.
+          example: "GE SEER 1000, GE Healthcare"
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        LeadConfiguration:
+          description: "(Alias Leads) String enumeration: 1L/1C, 3L/1C, 3L/3C, or\
+            \ 5L/2C. The uploaded source must independently match the qualified configuration."
+          example: 1L/1C
+          type: string
+        StudyNote:
+          description: "Free-text study note, stored as is. Populate StudyNote with\
+            \ the literal value 'Daily' for a Daily study. ZBPro otherwise processes\
+            \ the submission as an ordinary Study."
+          example: Daily
+          type: string
+      required:
+      - PatientID
+    Patient:
+      example:
+        MRN: MRN12345
+        FirstName: John
+        MiddleName: A.
+        LastName: Doe
+        BirthDate: 1990-01-01
+        Gender: male
+        PatientID: 12345
+      properties:
+        MRN:
+          description: Medical Record Number (MRN)
+          example: MRN12345
+          type: string
+        FirstName:
+          description: First Name of the patient
+          example: John
+          pattern: "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+          type: string
+        MiddleName:
+          description: Middle Name of the patient
+          example: A.
+          pattern: "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49})?$"
+          type: string
+        LastName:
+          description: Last Name of the patient
+          example: Doe
+          pattern: "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+          type: string
+        BirthDate:
+          description: Birth Date in the format of yyyy-MM-dd
+          example: 1990-01-01
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+          type: string
+        Gender:
+          description: Gender
+          example: male
+          pattern: "^(?:[a-zA-Z]{1,6})?$"
+          type: string
+        PatientID:
+          description: Patient ID
+          example: 12345
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+      required:
+      - MRN
+    Record:
+      description: Record contains a study metadata and patient information
+      example:
+        status: status
+        CreateDate: 2000-01-23T04:56:07.000+00:00
+        PatientID: 12345
+        Patient: ""
+        RecordToken: abcde12345
+        OrderingPhysician: Dr. Smith
+        RecordStatus: Created
+        RecordStartTime: 2024-01-01T08:00:00Z
+        StudyEndTime: 2024-01-14T08:00:00Z
+        StudyDuration: 3600000
+        DeviceSerialNumber: SN12345678
+        DeviceManufacturer: "GE SEER 1000, GE Healthcare"
+        LeadConfiguration: 1L/1C
+        Indications: "syncope, palpitation, etc."
+        StudyNote: Daily
+        Medication: Penicillin
+        RecordingTimeZone: UTC
+      properties:
+        status:
+          type: string
+        CreateDate:
+          format: date-time
+          type: string
+        PatientID:
+          description: Patient ID
+          example: 12345
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        Patient:
+          allOf:
+          - $ref: "#/components/schemas/Patient"
+          description: Patient information
+        RecordToken:
+          description: Record Token
+          example: abcde12345
+          maxLength: 64
+          minLength: 0
+          type: string
+        OrderingPhysician:
+          description: Ordering physician name
+          example: Dr. Smith
+          type: string
+        RecordStatus:
+          description: "Record status: Created, Receiving_Data, Data_Receiving_Failed,\
+            \ Data_Received, Converting_Data, Data_Conversion_Failed, In_Analysis,\
+            \ Analysis_Success, Analysis_Failed, No_Auto_Analysis, Tech_Started, Report_Created,\
+            \ Report_Confirmed, Tech_Restarted, Report_Signed, Report_Received, Archived"
+          example: Created
+          maxLength: 45
+          minLength: 0
+          type: string
+        RecordStartTime:
+          description: "(Alias StudyStartTime) The record start time (optional). Local\
+            \ source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds\
+            \ and no time-zone offset. Preserve exactly as received; never convert\
+            \ to UTC or another time zone. If the ECG data file contains the start\
+            \ time information, this field will be override by the start time in the\
+            \ ECG data file. Otherwise this field will be used as the record start\
+            \ time and should be provided."
+          example: 2024-01-01T08:00:00Z
+          format: date-time
+          type: string
+        StudyEndTime:
+          description: "(Alias StudyEndTime) The record end time (optional). Local\
+            \ source-clock string: YYYY-MM-DDTHH:mm:ss with optional fractional seconds\
+            \ and no time-zone offset. Preserve exactly as received; never convert\
+            \ to UTC or another time zone.When both RecordStartTime and RecordEndTime\
+            \ are provided, RecordDuration is calculated from them."
+          example: 2024-01-14T08:00:00Z
+          format: date-time
+          type: string
+        StudyDuration:
+          description: Record duration in milliseconds
+          example: 3600000
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        DeviceSerialNumber:
+          description: The device serial number (Alias DeviceSN) for the record. This
+            is an optional field for the record.
+          example: SN12345678
+          maxLength: 128
+          minLength: 0
+          type: string
+        DeviceManufacturer:
+          description: Device manufacturer/model selected for the record
+          example: "GE SEER 1000, GE Healthcare"
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        LeadConfiguration:
+          description: "(Alias Leads) String enumeration: 1L/1C, 3L/1C, 3L/3C, or\
+            \ 5L/2C. The uploaded source must independently match the qualified configuration."
+          example: 1L/1C
+          type: string
+        Indications:
+          description: The record indications.
+          example: "syncope, palpitation, etc."
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        StudyNote:
+          description: A note for the technician reviewing the record.
+          example: Daily
+          maxLength: 255
+          minLength: 0
+          type: string
+        Medication:
+          description: Medication
+          example: Penicillin
+          maxLength: 1000
+          minLength: 0
+          pattern: "^(?:[ a-zA-Z0-9,.;'\\-\\u2014\\u4E00-\\u9FFF·]{1,65535})?$"
+          type: string
+        RecordingTimeZone:
+          description: "The recording time zone (Alias TimeZone), e.g. 'UTC'."
+          example: UTC
+          type: string
+    NewPatientRequest:
+      description: Patient information
+      example:
+        MRN: MRN12345
+        FirstName: John
+        MiddleName: A.
+        LastName: Doe
+        BirthDate: 1990-01-01
+        Gender: male
+      properties:
+        MRN:
+          description: Medical Record Number (MRN)
+          example: MRN12345
+          type: string
+        FirstName:
+          description: First Name of the patient
+          example: John
+          pattern: "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+          type: string
+        MiddleName:
+          description: Middle Name of the patient
+          example: A.
+          pattern: "^(?:[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49})?$"
+          type: string
+        LastName:
+          description: Last Name of the patient
+          example: Doe
+          pattern: "^[\\p{L}\\p{M}][\\p{L}\\p{M}\\p{Zs}'’\\-·.]{0,49}$"
+          type: string
+        BirthDate:
+          description: Birth Date in the format of yyyy-MM-dd
+          example: 1990-01-01
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+          type: string
+        Gender:
+          description: Gender
+          example: male
+          pattern: "^(?:[a-zA-Z]{1,6})?$"
+          type: string
+      required:
+      - MRN
+    FileUploadResponse:
+      example:
+        FileSize: 0
+        CheckMethod: CheckMethod
+        CheckSum: CheckSum
+        RecordToken: RecordToken
+        RecordStatus: RecordStatus
+      properties:
+        FileSize:
+          format: int64
+          type: integer
+        CheckMethod:
+          type: string
+        CheckSum:
+          type: string
+        RecordToken:
+          type: string
+        RecordStatus:
+          type: string
+    RecordStatusResponse:
+      example:
+        code: 200
+        body: Analysis_Success
+        PatientID: "2434"
+        RecordToken: RecordToken
+        RecordStatus: Analysis_Success
+        ReasonCode: ReasonCode
+        Study: ""
+      properties:
+        code:
+          description: Response code
+          example: 200
+          format: int32
+          type: integer
+        body:
+          description: Integration-status alias of the study record
+          example: Analysis_Success
+          type: string
+        PatientID:
+          description: Patient ID associated with the study record
+          example: "2434"
+          type: string
+        RecordToken:
+          description: Record token used to identify the study record
+          type: string
+        RecordStatus:
+          description: Current record workflow status
+          enum:
+          - Created
+          - Receiving_Data
+          - Data_Received
+          - Data_Receiving_Failed
+          - Converting_Data
+          - Data_Conversion_Failed
+          - In_Analysis
+          - Analysis_Success
+          - Analysis_Failed
+          - No_Auto_Analysis
+          - Tech_Started
+          - Report_Created
+          - Report_Confirmed
+          - Tech_Restarted
+          - Report_Signed
+          - Report_Received
+          - Archived
+          example: Analysis_Success
+          type: string
+        ReasonCode:
+          description: Reason code for the current record status; SNR_AT_OR_BELOW_THRESHOLD
+            or null
+          nullable: true
+          type: string
+        Study:
+          allOf:
+          - $ref: "#/components/schemas/Record"
+          description: Study record details
+    ApiStatusResponse:
+      description: Identity and customer-facing availability of the deployed API
+      example:
+        service: ZBPro Diagnostic API
+        productVersion: 2.1.0
+        apiVersion: 1.0.0
+        buildIdentifier: zbpro-diagnostic-2.1.0+build.1234
+        softwareIdentification: ""
+        environment: development
+      properties:
+        service:
+          example: ZBPro Diagnostic API
+          type: string
+        productVersion:
+          description: Version of the complete deployed ZBPro product release
+          example: 2.1.0
+          type: string
+        apiVersion:
+          description: Version of the customer-facing API contract defined by the
+            controlled OpenAPI specification
+          example: 1.0.0
+          type: string
+        buildIdentifier:
+          example: zbpro-diagnostic-2.1.0+build.1234
+          type: string
+        softwareIdentification:
+          allOf:
+          - $ref: "#/components/schemas/SoftwareIdentification"
+          description: Device identification shown on the Primary Device Label; omitted
+            until a Device Identifier is configured for the release
+        environment:
+          enum:
+          - development
+          - validation
+          - production
+          type: string
+    SoftwareIdentification:
+      properties:
+        udiDi:
+          description: Device Identifier assigned to the product
+          type: string
+        udiPi:
+          $ref: "#/components/schemas/UdiPi"
+        fullUdiString:
+          description: "Full UDI: Device Identifier followed by the product version"
+          example: (01)00884400336620(14)2.1.0
+          type: string
+    UdiPi:
+      properties:
+        softwareVersion:
+          example: 2.1.0
+          type: string
+        buildNumber:
+          type: string
+    ReportResultResponse:
+      description: Report result in JSON format.
+      example:
+        PatientID: PatientID
+        RecordToken: RecordToken
+        RecordStatus: Report_Received
+        StudyMeta: ""
+      properties:
+        PatientID:
+          description: Patient ID associated with the study record.
+          type: string
+        RecordToken:
+          description: Record token of the study record.
+          type: string
+        RecordStatus:
+          description: Current record workflow status.
+          example: Report_Received
+          type: string
+        StudyMeta:
+          allOf:
+          - $ref: "#/components/schemas/Record"
+          description: Study record information.
+    AnnotationHourlyStatisticsModel:
+      description: Hourly statistics model for ECG analysis.
+      properties:
+        status:
+          type: string
+        Id:
+          description: Annotation hourly statistics ID
+          example: 12345
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        RecordId:
+          description: Record ID
+          example: 67890
+          format: int64
+          type: integer
+        AnnotationType:
+          description: Annotation type
+          example: Algorithm
+          type: string
+        AnnotationName:
+          description: Annotation name
+          example: HourlySummary
+          type: string
+        StartTimestamp:
+          description: Start timestamp in milliseconds
+          example: 1609459200000
+          format: int64
+          type: integer
+        StartTimestampString:
+          description: Start timestamp as string
+          example: 2021-01-01 00:00:00
+          type: string
+        StopTimestamp:
+          description: Stop timestamp in milliseconds
+          example: 1609462800000
+          format: int64
+          type: integer
+        TestDuration:
+          description: Test duration in seconds
+          example: 3600
+          format: int32
+          type: integer
+        TestDurationString:
+          description: Test duration as string
+          example: 1h 0m
+          type: string
+        ArtifactDuration:
+          description: Artifact duration in seconds
+          example: 120
+          format: int32
+          type: integer
+        AnalysisDuration:
+          description: Analysis duration in seconds
+          example: 3480
+          format: int32
+          type: integer
+        AnalysisDurationString:
+          description: Analysis duration as string
+          example: 58m 0s
+          type: string
+        TotalBeats:
+          description: Total beats count
+          example: 4200
+          format: int32
+          type: integer
+        N_BeatsCount:
+          description: Normal beats count
+          example: 4000
+          format: int32
+          type: integer
+        AverageHR:
+          description: Average heart rate
+          example: 70
+          format: int32
+          type: integer
+        Minute_MaxHR:
+          description: Maximum heart rate per minute
+          example: 120
+          format: int32
+          type: integer
+        Minute_MinHR:
+          description: Minimum heart rate per minute
+          example: 50
+          format: int32
+          type: integer
+        Minute_MaxHR_Timestamp:
+          description: Timestamp of maximum heart rate
+          example: 1609460000000
+          format: int64
+          type: integer
+        Minute_MinHR_Timestamp:
+          description: Timestamp of minimum heart rate
+          example: 1609461000000
+          format: int64
+          type: integer
+        Minute_AverageHR:
+          description: Average heart rate per minute
+          example: 70
+          format: int32
+          type: integer
+        VEB_BeatsCount:
+          description: Ventricular ectopic beats count
+          example: 150
+          format: int32
+          type: integer
+        VEB_Burden:
+          description: Ventricular ectopic beats burden percentage
+          example: 3.5
+          format: float
+          type: number
+        VEB_Burden_String:
+          description: Ventricular ectopic beats burden as string
+          example: 3.5%
+          type: string
+        VEB_Isolated_BeatsCount:
+          description: Isolated ventricular ectopic beats count
+          example: 100
+          format: int32
+          type: integer
+        VEB_Couplet_Episodes:
+          description: Ventricular couplet episodes count
+          example: 10
+          format: int32
+          type: integer
+        VEB_Couplet_BeatsCount:
+          description: Ventricular couplet beats count
+          example: 20
+          format: int32
+          type: integer
+        VEB_Bigeminy_Episodes:
+          description: Ventricular bigeminy episodes count
+          example: 5
+          format: int32
+          type: integer
+        VEB_Bigeminy_BeatsCount:
+          description: Ventricular bigeminy beats count
+          example: 10
+          format: int32
+          type: integer
+        VEB_Trigeminy_Episodes:
+          description: Ventricular trigeminy episodes count
+          example: 3
+          format: int32
+          type: integer
+        VEB_Trigeminy_BeatsCount:
+          description: Ventricular trigeminy beats count
+          example: 9
+          format: int32
+          type: integer
+        VT_Episodes:
+          description: Ventricular tachycardia episodes count
+          example: 2
+          format: int32
+          type: integer
+        VT_BeatsCount:
+          description: Ventricular tachycardia beats count
+          example: 50
+          format: int32
+          type: integer
+        SVEB_BeatsCount:
+          description: Supraventricular ectopic beats count
+          example: 200
+          format: int32
+          type: integer
+        SVEB_Burden:
+          description: Supraventricular ectopic beats burden percentage
+          example: 4.5
+          format: float
+          type: number
+        SVEB_Burden_String:
+          description: Supraventricular ectopic beats burden as string
+          example: 4.5%
+          type: string
+        SVEB_Isolated_BeatsCount:
+          description: Isolated supraventricular ectopic beats count
+          example: 150
+          format: int32
+          type: integer
+        SVEB_Couplet_Episodes:
+          description: Supraventricular couplet episodes count
+          example: 15
+          format: int32
+          type: integer
+        SVEB_Couplet_BeatsCount:
+          description: Supraventricular couplet beats count
+          example: 30
+          format: int32
+          type: integer
+        SVEB_Bigeminy_Episodes:
+          description: Supraventricular bigeminy episodes count
+          example: 8
+          format: int32
+          type: integer
+        SVEB_Bigeminy_BeatsCount:
+          description: Supraventricular bigeminy beats count
+          example: 16
+          format: int32
+          type: integer
+        SVEB_Trigeminy_Episodes:
+          description: Supraventricular trigeminy episodes count
+          example: 5
+          format: int32
+          type: integer
+        SVEB_Trigeminy_BeatsCount:
+          description: Supraventricular trigeminy beats count
+          example: 15
+          format: int32
+          type: integer
+        SVT_Episodes:
+          description: Supraventricular tachycardia episodes count
+          example: 3
+          format: int32
+          type: integer
+        SVT_BeatsCount:
+          description: Supraventricular tachycardia beats count
+          example: 75
+          format: int32
+          type: integer
+        SDNN:
+          description: SDNN - Standard Deviation of NN intervals in milliseconds
+          example: 50.5
+          format: float
+          type: number
+        Pause_Episodes:
+          description: Pause episodes count
+          example: 2
+          format: int32
+          type: integer
+        Pause_BeatsCount:
+          description: Pause beats count
+          example: 2
+          format: int32
+          type: integer
+        Longest_RR_Duration:
+          description: Longest RR interval duration in milliseconds
+          example: 2500
+          format: int32
+          type: integer
+        Longest_RR_Timestamp:
+          description: Timestamp of longest RR interval
+          example: 1609460500000
+          format: int64
+          type: integer
+        Afib_Episodes:
+          description: Atrial fibrillation episodes count
+          example: 1
+          format: int32
+          type: integer
+        Afib_Duration:
+          description: Atrial fibrillation duration in seconds
+          example: 300
+          format: int32
+          type: integer
+        Afib_Burden:
+          description: Atrial fibrillation burden percentage
+          example: 8.3
+          format: float
+          type: number
+        Afib_Burden_String:
+          description: Atrial fibrillation burden as string
+          example: 8.3%
+          type: string
+        Total_RR_Intervals:
+          description: Total RR intervals count
+          example: 4200
+          format: int32
+          type: integer
+        Sum_RR_Intervals:
+          description: Sum of all RR intervals in milliseconds
+          example: 3600000
+          format: int32
+          type: integer
+        Average_RR_Interval:
+          description: Average RR interval in milliseconds
+          example: 857
+          format: int32
+          type: integer
+        Max_RR_Interval:
+          description: Maximum RR interval in milliseconds
+          example: 1500
+          format: int32
+          type: integer
+        Max_RR_Timestamp:
+          description: Timestamp of maximum RR interval
+          example: 1609460800000
+          format: int64
+          type: integer
+        Min_RR_Interval:
+          description: Minimum RR interval in milliseconds
+          example: 400
+          format: int32
+          type: integer
+        Min_RR_Timestamp:
+          description: Timestamp of minimum RR interval
+          example: 1609461200000
+          format: int64
+          type: integer
+        Total_NN_Intervals:
+          description: Total NN intervals count (normal-to-normal)
+          example: 4000
+          format: int32
+          type: integer
+        Sum_NN_Intervals:
+          description: Sum of all NN intervals in milliseconds
+          example: 3428000
+          format: int32
+          type: integer
+        Average_NN_Interval:
+          description: Average NN interval in milliseconds
+          example: 857
+          format: int32
+          type: integer
+        Max_NN_Interval:
+          description: Maximum NN interval in milliseconds
+          example: 1200
+          format: int32
+          type: integer
+        Max_NN_Timestamp:
+          description: Timestamp of maximum NN interval
+          example: 1609461000000
+          format: int64
+          type: integer
+        Min_NN_Interval:
+          description: Minimum NN interval in milliseconds
+          example: 500
+          format: int32
+          type: integer
+        Min_NN_Timestamp:
+          description: Timestamp of minimum NN interval
+          example: 1609461500000
+          format: int64
+          type: integer
+        Note:
+          description: Additional notes
+          type: string
+        CreateDate:
+          description: Creation date
+          format: date-time
+          type: string
+        LastUpdate:
+          description: Last update date
+          format: date-time
+          type: string
+        Status:
+          description: Status
+          example: Active
+          type: string
+    EcgStrip:
+      example:
+        Category: Category
+        EventStartTimeStamp: 1
+        EventDuration: 5
+        PlotStartTimestamp: 5
+        PlotDuration: 2
+        HR: 7
+        Comments: Comments
+        LeftAnnotation:
+        - LeftAnnotation
+        - LeftAnnotation
+        RightAnnotation:
+        - RightAnnotation
+        - RightAnnotation
+        PatientTriggeredEvents:
+        - EventId: 9
+          EventName: NSR
+          TriggerMethod: Algorithm
+          StartTimestamp: 3
+          Duration: 2
+          Annotation: Annotation
+          PrintFlag: true
+          HR: ""
+          PatientEvents:
+          - null
+          - null
+          Beats:
+            key: Beats
+          Symptoms: Symptoms
+          Activities: Activities
+          Status: Status
+          Color: Color
+          HeartRate: 4
+          IsSinus: 7
+          StopTimestamp: 1
+        - EventId: 9
+          EventName: NSR
+          TriggerMethod: Algorithm
+          StartTimestamp: 3
+          Duration: 2
+          Annotation: Annotation
+          PrintFlag: true
+          HR: ""
+          PatientEvents:
+          - null
+          - null
+          Beats:
+            key: Beats
+          Symptoms: Symptoms
+          Activities: Activities
+          Status: Status
+          Color: Color
+          HeartRate: 4
+          IsSinus: 7
+          StopTimestamp: 1
+        ReportHasEvents:
+          Id: 12345
+          RecordId: 67890
+          StartTimestamp: 2000-01-23T04:56:07.000+00:00
+          BeatTimestamp: 0
+          EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+          PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          Duration: 10000
+          HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          HighlightDuration: 6
+          EventTypeId: 1
+          EventName: Ventricular Tachycardia
+          MorphologyImageContent: MorphologyImageContent
+          Image: Image
+          SummaryImage: SummaryImage
+          Activities: Activities
+          Symptoms: Symptoms
+          StripTitle: VT Episode
+          Comments: Comments
+          MajorChannel: Lead II
+          RefChannel: Lead I
+          ClusterCount: 5
+          AmplitudeGain: 10.0
+          PaperSpeed: 25.0
+          Notes: Notes
+          HR: 120
+          StripType: 1
+          DisplayEventTypeIds: "1,2,3"
+          Label: VT
+          DisplayEventTypeNames:
+          - DisplayEventTypeNames
+          - DisplayEventTypeNames
+          RecordHasEventsId: 54321
+          MorphologyId: 1
+          IsShowSummary: true
+          IsShowLorenzPlot: true
+          IsShowDensityPlot: true
+          ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+          Sort: 1
+          Color: "#FF0000"
+          StripImageBase64: StripImageBase64
+          StripImageMimeType: image/png
+          StripImageSize: 2048
+        OriginalEventData:
+          EventId: 9
+          EventName: NSR
+          TriggerMethod: Algorithm
+          StartTimestamp: 3
+          Duration: 2
+          Annotation: Annotation
+          PrintFlag: true
+          HR: ""
+          PatientEvents:
+          - null
+          - null
+          Beats:
+            key: Beats
+          Symptoms: Symptoms
+          Activities: Activities
+          Status: Status
+          Color: Color
+          HeartRate: 4
+          IsSinus: 7
+          StopTimestamp: 1
+        RecordHasEvents:
+          status: status
+          CreateDate: 2000-01-23T04:56:07.000+00:00
+          Id: 945068849839310848
+          EventTypeId: 1373743705419556864
+          RecordId: 6315106971844940800
+          StartTimestamp: 2000-01-23T04:56:07.000+00:00
+          Duration: 6878555460359469056
+          Beat2BeatDuration: 1081970024342140928
+          TriggerByUserId: 4579605740507163648
+          TriggerByPatientId: 4634748867916954624
+          HeartRate: 9
+          ReviewedBy: 9
+          IsSinus: 6
+          BeatCount: 8
+          Symptoms: Symptoms
+          EventName: EventName
+          Activities: Activities
+          Channel: Channel
+          STMagnitude: 9.018348
+          Color: Color
+          HasReport: true
+          AssociatedWithRecordHasEventsId: 6
+          NeedToReview: true
+          IsUpdating: 3
+          NeedHumanReview: 6
+          OnsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          OnsetStripHR: 1
+          FastestStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          FastestStripHR: 2
+          OffsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          OffsetStripHR: 6
+      properties:
+        Category:
+          type: string
+        EventStartTimeStamp:
+          format: int64
+          type: integer
+        EventDuration:
+          format: int64
+          type: integer
+        PlotStartTimestamp:
+          format: int64
+          type: integer
+        PlotDuration:
+          format: int64
+          type: integer
+        HR:
+          format: int32
+          type: integer
+        Comments:
+          type: string
+        LeftAnnotation:
+          items:
+            type: string
+          type: array
+          default: null
+        RightAnnotation:
+          items:
+            type: string
+          type: array
+          default: null
+        PatientTriggeredEvents:
+          items:
+            $ref: "#/components/schemas/SingleEventModel"
+          type: array
+          default: null
+        ReportHasEvents:
+          $ref: "#/components/schemas/ReportHasEvents"
+        OriginalEventData:
+          $ref: "#/components/schemas/SingleEventModel"
+        RecordHasEvents:
+          $ref: "#/components/schemas/RecordHasEvents"
+    RecordHasEvents:
+      example:
+        status: status
+        CreateDate: 2000-01-23T04:56:07.000+00:00
+        Id: 945068849839310848
+        EventTypeId: 1373743705419556864
+        RecordId: 6315106971844940800
+        StartTimestamp: 2000-01-23T04:56:07.000+00:00
+        Duration: 6878555460359469056
+        Beat2BeatDuration: 1081970024342140928
+        TriggerByUserId: 4579605740507163648
+        TriggerByPatientId: 4634748867916954624
+        HeartRate: 9
+        ReviewedBy: 9
+        IsSinus: 6
+        BeatCount: 8
+        Symptoms: Symptoms
+        EventName: EventName
+        Activities: Activities
+        Channel: Channel
+        STMagnitude: 9.018348
+        Color: Color
+        HasReport: true
+        AssociatedWithRecordHasEventsId: 6
+        NeedToReview: true
+        IsUpdating: 3
+        NeedHumanReview: 6
+        OnsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+        OnsetStripHR: 1
+        FastestStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+        FastestStripHR: 2
+        OffsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+        OffsetStripHR: 6
+      properties:
+        status:
+          type: string
+        CreateDate:
+          format: date-time
+          type: string
+        Id:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        EventTypeId:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        RecordId:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        StartTimestamp:
+          format: date-time
+          type: string
+        Duration:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        Beat2BeatDuration:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 0
+          type: integer
+        TriggerByUserId:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        TriggerByPatientId:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        HeartRate:
+          format: int32
+          type: integer
+        ReviewedBy:
+          format: int64
+          type: integer
+        IsSinus:
+          format: int32
+          type: integer
+        BeatCount:
+          format: int32
+          type: integer
+        Symptoms:
+          type: string
+        EventName:
+          type: string
+        Activities:
+          type: string
+        Channel:
+          type: string
+        STMagnitude:
+          format: float
+          type: number
+        Color:
+          type: string
+        HasReport:
+          type: boolean
+        AssociatedWithRecordHasEventsId:
+          format: int64
+          type: integer
+        NeedToReview:
+          type: boolean
+        IsUpdating:
+          format: int32
+          type: integer
+        NeedHumanReview:
+          format: int32
+          type: integer
+        OnsetStripStartTimestamp:
+          format: date-time
+          type: string
+        OnsetStripHR:
+          format: int32
+          type: integer
+        FastestStripStartTimestamp:
+          format: date-time
+          type: string
+        FastestStripHR:
+          format: int32
+          type: integer
+        OffsetStripStartTimestamp:
+          format: date-time
+          type: string
+        OffsetStripHR:
+          format: int32
+          type: integer
+    ReportEventsPrint:
+      properties:
+        AF:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+        VT:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+        AVBlock:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+        Pause:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+        SVT:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+        PatientTriggeredEvent:
+          items:
+            $ref: "#/components/schemas/RecordHasEvents"
+          type: array
+          default: null
+    ReportHasEvents:
+      description: ECG event information included in a report.
+      example:
+        Id: 12345
+        RecordId: 67890
+        StartTimestamp: 2000-01-23T04:56:07.000+00:00
+        BeatTimestamp: 0
+        EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+        PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+        Duration: 10000
+        HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+        HighlightDuration: 6
+        EventTypeId: 1
+        EventName: Ventricular Tachycardia
+        MorphologyImageContent: MorphologyImageContent
+        Image: Image
+        SummaryImage: SummaryImage
+        Activities: Activities
+        Symptoms: Symptoms
+        StripTitle: VT Episode
+        Comments: Comments
+        MajorChannel: Lead II
+        RefChannel: Lead I
+        ClusterCount: 5
+        AmplitudeGain: 10.0
+        PaperSpeed: 25.0
+        Notes: Notes
+        HR: 120
+        StripType: 1
+        DisplayEventTypeIds: "1,2,3"
+        Label: VT
+        DisplayEventTypeNames:
+        - DisplayEventTypeNames
+        - DisplayEventTypeNames
+        RecordHasEventsId: 54321
+        MorphologyId: 1
+        IsShowSummary: true
+        IsShowLorenzPlot: true
+        IsShowDensityPlot: true
+        ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+        Sort: 1
+        Color: "#FF0000"
+        StripImageBase64: StripImageBase64
+        StripImageMimeType: image/png
+        StripImageSize: 2048
+      properties:
+        Id:
+          description: Report event ID
+          example: 12345
+          format: int64
+          type: integer
+        RecordId:
+          description: Record ID
+          example: 67890
+          format: int64
+          type: integer
+        StartTimestamp:
+          description: Start timestamp of the event
+          format: date-time
+          type: string
+        BeatTimestamp:
+          description: Exact timestamp of the reported beat
+          format: int64
+          type: integer
+        EventStartTimeStamp:
+          description: Event start timestamp
+          format: date-time
+          type: string
+        PlotStartTimestamp:
+          description: Plot start timestamp
+          format: date-time
+          type: string
+        Duration:
+          description: "Duration of this ReportHasEvents in milliseconds. Default:\
+            \ 10,000ms."
+          example: 10000
+          format: int32
+          type: integer
+        HighlightStartTimestamp:
+          description: Highlighted segment start timestamp
+          format: date-time
+          type: string
+        HighlightDuration:
+          description: Highlighted segment duration in milliseconds
+          format: int32
+          type: integer
+        EventTypeId:
+          description: Event type ID
+          example: 1
+          format: int64
+          type: integer
+        EventName:
+          description: Event name
+          example: Ventricular Tachycardia
+          type: string
+        MorphologyImageContent:
+          description: Morphology image content
+          type: string
+        Image:
+          description: Image data
+          type: string
+        SummaryImage:
+          description: Summary image data
+          type: string
+        Activities:
+          description: Activities during the event
+          type: string
+        Symptoms:
+          description: Symptoms during the event
+          type: string
+        StripTitle:
+          description: Strip title
+          example: VT Episode
+          type: string
+        Comments:
+          description: Comments about the event
+          type: string
+        MajorChannel:
+          description: Major channel for ECG display
+          example: Lead II
+          type: string
+        RefChannel:
+          description: Reference channel for ECG display
+          example: Lead I
+          type: string
+        ClusterCount:
+          description: Cluster count
+          example: 5
+          format: int32
+          type: integer
+        AmplitudeGain:
+          description: Amplitude gain setting
+          example: 10.0
+          format: float
+          type: number
+        PaperSpeed:
+          description: Paper speed in mm/s
+          example: 25.0
+          format: float
+          type: number
+        Notes:
+          description: Additional notes
+          type: string
+        HR:
+          description: Heart rate during the event
+          example: 120
+          format: int32
+          type: integer
+        StripType:
+          description: Strip type
+          example: 1
+          format: int32
+          type: integer
+        DisplayEventTypeIds:
+          description: Display event type IDs
+          example: "1,2,3"
+          type: string
+        Label:
+          description: Event label
+          example: VT
+          type: string
+        DisplayEventTypeNames:
+          description: Display event type names
+          items:
+            type: string
+          type: array
+          default: null
+        RecordHasEventsId:
+          description: Record has events ID
+          example: 54321
+          format: int64
+          type: integer
+        MorphologyId:
+          description: Morphology ID
+          example: 1
+          format: int32
+          type: integer
+        IsShowSummary:
+          description: Show summary flag
+          type: boolean
+        IsShowLorenzPlot:
+          description: Show Lorenz plot flag
+          type: boolean
+        IsShowDensityPlot:
+          description: Show density plot flag
+          type: boolean
+        ImageCreateDate:
+          description: Image creation date
+          format: date-time
+          type: string
+        Sort:
+          description: Sort order
+          example: 1
+          format: int32
+          type: integer
+        Color:
+          description: Color for display
+          example: "#FF0000"
+          type: string
+        StripImageBase64:
+          description: Strip image in Base64 encoding
+          type: string
+        StripImageMimeType:
+          description: Strip image MIME type
+          example: image/png
+          type: string
+        StripImageSize:
+          description: Strip image size in bytes
+          example: 2048
+          format: int32
+          type: integer
+    ReportObjectsResponse:
+      description: Report objects in JSON format
+      example:
+        Version: v1
+        PatientID: 67890
+        PatientToken: abc123xyz
+        Results: Results
+        IsNoisyECGData: false
+        OrderingPhysician: Dr. Smith
+        Events: ""
+        ReportTemplate: ""
+        ReportTemplateId: 12345
+        CGOrgID: 13579
+        TemplateId: 98765
+        SGOrgID: 24680
+        TimeZone: America/New_York
+        Medication: Medication
+        RecordToken: abcde12345
+        Indications: Indications
+        SGOrgName: Cardiology Services
+        LastName: Doe
+        FirstName: John
+        MRN: MRN123456
+        Gender: Male
+        BirthDate: 1990-01-15
+        ClinicalFindings: ClinicalFindings
+        FinalInterpretation: FinalInterpretation
+        DeviceSerialNumber: SN1234567890
+        Pacemaker: 0
+        CGOrgName: Heart Center
+        Technician: Jane Smith
+        DeptInfo: DeptInfo
+        EcgStrip:
+        - Id: 12345
+          RecordId: 67890
+          StartTimestamp: 2000-01-23T04:56:07.000+00:00
+          BeatTimestamp: 0
+          EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+          PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          Duration: 10000
+          HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          HighlightDuration: 6
+          EventTypeId: 1
+          EventName: Ventricular Tachycardia
+          MorphologyImageContent: MorphologyImageContent
+          Image: Image
+          SummaryImage: SummaryImage
+          Activities: Activities
+          Symptoms: Symptoms
+          StripTitle: VT Episode
+          Comments: Comments
+          MajorChannel: Lead II
+          RefChannel: Lead I
+          ClusterCount: 5
+          AmplitudeGain: 10.0
+          PaperSpeed: 25.0
+          Notes: Notes
+          HR: 120
+          StripType: 1
+          DisplayEventTypeIds: "1,2,3"
+          Label: VT
+          DisplayEventTypeNames:
+          - DisplayEventTypeNames
+          - DisplayEventTypeNames
+          RecordHasEventsId: 54321
+          MorphologyId: 1
+          IsShowSummary: true
+          IsShowLorenzPlot: true
+          IsShowDensityPlot: true
+          ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+          Sort: 1
+          Color: "#FF0000"
+          StripImageBase64: StripImageBase64
+          StripImageMimeType: image/png
+          StripImageSize: 2048
+        - Id: 12345
+          RecordId: 67890
+          StartTimestamp: 2000-01-23T04:56:07.000+00:00
+          BeatTimestamp: 0
+          EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+          PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          Duration: 10000
+          HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+          HighlightDuration: 6
+          EventTypeId: 1
+          EventName: Ventricular Tachycardia
+          MorphologyImageContent: MorphologyImageContent
+          Image: Image
+          SummaryImage: SummaryImage
+          Activities: Activities
+          Symptoms: Symptoms
+          StripTitle: VT Episode
+          Comments: Comments
+          MajorChannel: Lead II
+          RefChannel: Lead I
+          ClusterCount: 5
+          AmplitudeGain: 10.0
+          PaperSpeed: 25.0
+          Notes: Notes
+          HR: 120
+          StripType: 1
+          DisplayEventTypeIds: "1,2,3"
+          Label: VT
+          DisplayEventTypeNames:
+          - DisplayEventTypeNames
+          - DisplayEventTypeNames
+          RecordHasEventsId: 54321
+          MorphologyId: 1
+          IsShowSummary: true
+          IsShowLorenzPlot: true
+          IsShowDensityPlot: true
+          ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+          Sort: 1
+          Color: "#FF0000"
+          StripImageBase64: StripImageBase64
+          StripImageMimeType: image/png
+          StripImageSize: 2048
+        ReportMetrics:
+          key: ReportMetrics
+        DisplayCharts: DisplayCharts
+        IsShowBeatHourTable: true
+        IsShowHRDensityPlot: true
+        ReportPlotHRRange: "25,150"
+        ReportPlotHRRangeArray:
+        - 25
+        - 150
+        HeartRateHourlyBurden: ""
+        AFHourlyBurden: ""
+        SVEHourlyBurden: ""
+        VEHourlyBurden: ""
+        TotalBeats: 1000
+        TachyBeats: 50
+        BradyBeats: 20
+        HRDensityPlot: ""
+        EcgStrips:
+        - Category: Category
+          EventStartTimeStamp: 1
+          EventDuration: 5
+          PlotStartTimestamp: 5
+          PlotDuration: 2
+          HR: 7
+          Comments: Comments
+          LeftAnnotation:
+          - LeftAnnotation
+          - LeftAnnotation
+          RightAnnotation:
+          - RightAnnotation
+          - RightAnnotation
+          PatientTriggeredEvents:
+          - EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          - EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          ReportHasEvents:
+            Id: 12345
+            RecordId: 67890
+            StartTimestamp: 2000-01-23T04:56:07.000+00:00
+            BeatTimestamp: 0
+            EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+            PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            Duration: 10000
+            HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            HighlightDuration: 6
+            EventTypeId: 1
+            EventName: Ventricular Tachycardia
+            MorphologyImageContent: MorphologyImageContent
+            Image: Image
+            SummaryImage: SummaryImage
+            Activities: Activities
+            Symptoms: Symptoms
+            StripTitle: VT Episode
+            Comments: Comments
+            MajorChannel: Lead II
+            RefChannel: Lead I
+            ClusterCount: 5
+            AmplitudeGain: 10.0
+            PaperSpeed: 25.0
+            Notes: Notes
+            HR: 120
+            StripType: 1
+            DisplayEventTypeIds: "1,2,3"
+            Label: VT
+            DisplayEventTypeNames:
+            - DisplayEventTypeNames
+            - DisplayEventTypeNames
+            RecordHasEventsId: 54321
+            MorphologyId: 1
+            IsShowSummary: true
+            IsShowLorenzPlot: true
+            IsShowDensityPlot: true
+            ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+            Sort: 1
+            Color: "#FF0000"
+            StripImageBase64: StripImageBase64
+            StripImageMimeType: image/png
+            StripImageSize: 2048
+          OriginalEventData:
+            EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          RecordHasEvents:
+            status: status
+            CreateDate: 2000-01-23T04:56:07.000+00:00
+            Id: 945068849839310848
+            EventTypeId: 1373743705419556864
+            RecordId: 6315106971844940800
+            StartTimestamp: 2000-01-23T04:56:07.000+00:00
+            Duration: 6878555460359469056
+            Beat2BeatDuration: 1081970024342140928
+            TriggerByUserId: 4579605740507163648
+            TriggerByPatientId: 4634748867916954624
+            HeartRate: 9
+            ReviewedBy: 9
+            IsSinus: 6
+            BeatCount: 8
+            Symptoms: Symptoms
+            EventName: EventName
+            Activities: Activities
+            Channel: Channel
+            STMagnitude: 9.018348
+            Color: Color
+            HasReport: true
+            AssociatedWithRecordHasEventsId: 6
+            NeedToReview: true
+            IsUpdating: 3
+            NeedHumanReview: 6
+            OnsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            OnsetStripHR: 1
+            FastestStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            FastestStripHR: 2
+            OffsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            OffsetStripHR: 6
+        - Category: Category
+          EventStartTimeStamp: 1
+          EventDuration: 5
+          PlotStartTimestamp: 5
+          PlotDuration: 2
+          HR: 7
+          Comments: Comments
+          LeftAnnotation:
+          - LeftAnnotation
+          - LeftAnnotation
+          RightAnnotation:
+          - RightAnnotation
+          - RightAnnotation
+          PatientTriggeredEvents:
+          - EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          - EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          ReportHasEvents:
+            Id: 12345
+            RecordId: 67890
+            StartTimestamp: 2000-01-23T04:56:07.000+00:00
+            BeatTimestamp: 0
+            EventStartTimeStamp: 2000-01-23T04:56:07.000+00:00
+            PlotStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            Duration: 10000
+            HighlightStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            HighlightDuration: 6
+            EventTypeId: 1
+            EventName: Ventricular Tachycardia
+            MorphologyImageContent: MorphologyImageContent
+            Image: Image
+            SummaryImage: SummaryImage
+            Activities: Activities
+            Symptoms: Symptoms
+            StripTitle: VT Episode
+            Comments: Comments
+            MajorChannel: Lead II
+            RefChannel: Lead I
+            ClusterCount: 5
+            AmplitudeGain: 10.0
+            PaperSpeed: 25.0
+            Notes: Notes
+            HR: 120
+            StripType: 1
+            DisplayEventTypeIds: "1,2,3"
+            Label: VT
+            DisplayEventTypeNames:
+            - DisplayEventTypeNames
+            - DisplayEventTypeNames
+            RecordHasEventsId: 54321
+            MorphologyId: 1
+            IsShowSummary: true
+            IsShowLorenzPlot: true
+            IsShowDensityPlot: true
+            ImageCreateDate: 2000-01-23T04:56:07.000+00:00
+            Sort: 1
+            Color: "#FF0000"
+            StripImageBase64: StripImageBase64
+            StripImageMimeType: image/png
+            StripImageSize: 2048
+          OriginalEventData:
+            EventId: 9
+            EventName: NSR
+            TriggerMethod: Algorithm
+            StartTimestamp: 3
+            Duration: 2
+            Annotation: Annotation
+            PrintFlag: true
+            HR: ""
+            PatientEvents:
+            - null
+            - null
+            Beats:
+              key: Beats
+            Symptoms: Symptoms
+            Activities: Activities
+            Status: Status
+            Color: Color
+            HeartRate: 4
+            IsSinus: 7
+            StopTimestamp: 1
+          RecordHasEvents:
+            status: status
+            CreateDate: 2000-01-23T04:56:07.000+00:00
+            Id: 945068849839310848
+            EventTypeId: 1373743705419556864
+            RecordId: 6315106971844940800
+            StartTimestamp: 2000-01-23T04:56:07.000+00:00
+            Duration: 6878555460359469056
+            Beat2BeatDuration: 1081970024342140928
+            TriggerByUserId: 4579605740507163648
+            TriggerByPatientId: 4634748867916954624
+            HeartRate: 9
+            ReviewedBy: 9
+            IsSinus: 6
+            BeatCount: 8
+            Symptoms: Symptoms
+            EventName: EventName
+            Activities: Activities
+            Channel: Channel
+            STMagnitude: 9.018348
+            Color: Color
+            HasReport: true
+            AssociatedWithRecordHasEventsId: 6
+            NeedToReview: true
+            IsUpdating: 3
+            NeedHumanReview: 6
+            OnsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            OnsetStripHR: 1
+            FastestStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            FastestStripHR: 2
+            OffsetStripStartTimestamp: 2000-01-23T04:56:07.000+00:00
+            OffsetStripHR: 6
+        SummaryEcgStrips:
+        - Id: 19060
+          StartTimestamp: 1781039895625
+          EventStartTimeStamp: 1781039900625
+          PlotStartTimestamp: 1781039895625
+          Duration: 3426343
+          EventName: AFib
+          Activities: Activities
+          Symptoms: Symptoms
+          StripTitle: Atrial Fibrillation (onset)
+          Comments: Comments
+          MajorChannel: ii
+          ClusterCount: 3911
+          Notes: Notes
+          HR: 61
+          Label: onset
+          IsShowSummary: false
+          IsShowLorenzPlot: false
+          IsShowDensityPlot: false
+          Sort: 0
+          StripDuration: 3426343
+          Category: Category
+          RightAnnotation:
+          - RightAnnotation
+          - RightAnnotation
+          LeftAnnotation:
+          - LeftAnnotation
+          - LeftAnnotation
+        - Id: 19060
+          StartTimestamp: 1781039895625
+          EventStartTimeStamp: 1781039900625
+          PlotStartTimestamp: 1781039895625
+          Duration: 3426343
+          EventName: AFib
+          Activities: Activities
+          Symptoms: Symptoms
+          StripTitle: Atrial Fibrillation (onset)
+          Comments: Comments
+          MajorChannel: ii
+          ClusterCount: 3911
+          Notes: Notes
+          HR: 61
+          Label: onset
+          IsShowSummary: false
+          IsShowLorenzPlot: false
+          IsShowDensityPlot: false
+          Sort: 0
+          StripDuration: 3426343
+          Category: Category
+          RightAnnotation:
+          - RightAnnotation
+          - RightAnnotation
+          LeftAnnotation:
+          - LeftAnnotation
+          - LeftAnnotation
+        SummaryImageList:
+        - Id: 1478
+          RecordId: 4964
+          Category: AFib
+          SummaryType: Fastest
+          ImageData: ImageData
+          StartTimestamp: 1781110407859
+          Duration: 8000
+          AmplitudeGain: 2
+          Channel: ii
+          CreateDate: 1782941046754
+          LastUpdate: 1782941046754
+        - Id: 1478
+          RecordId: 4964
+          Category: AFib
+          SummaryType: Fastest
+          ImageData: ImageData
+          StartTimestamp: 1781110407859
+          Duration: 8000
+          AmplitudeGain: 2
+          Channel: ii
+          CreateDate: 1782941046754
+          LastUpdate: 1782941046754
+        PatientAge: 45
+      properties:
+        Version:
+          description: Schema version of the report objects JSON
+          example: v1
+          type: string
+        PatientID:
+          description: Patient ID
+          example: 67890
+          format: int64
+          type: integer
+        PatientToken:
+          description: Patient Token
+          example: abc123xyz
+          type: string
+        Results:
+          description: Report results summary
+          type: string
+        IsNoisyECGData:
+          description: Indicates whether the ECG data is noisy
+          example: false
+          type: boolean
+        OrderingPhysician:
+          description: Ordering physician name
+          example: Dr. Smith
+          type: string
+        Events:
+          allOf:
+          - $ref: "#/components/schemas/ReportEventsPrint"
+          description: Report events for printing
+        ReportTemplate:
+          allOf:
+          - $ref: "#/components/schemas/ReportTemplate"
+          description: Report template configuration
+        ReportTemplateId:
+          description: Report template ID
+          example: 12345
+          format: int64
+          type: integer
+        CGOrgID:
+          description: Clinical group ID
+          example: 13579
+          format: int64
+          type: integer
+        TemplateId:
+          description: Template ID
+          example: 98765
+          format: int64
+          type: integer
+        SGOrgID:
+          description: Service group ID
+          example: 24680
+          format: int64
+          type: integer
+        TimeZone:
+          description: Time zone
+          example: America/New_York
+          type: string
+        Medication:
+          description: Patient medication information
+          type: string
+        RecordToken:
+          description: Record Token
+          example: abcde12345
+          type: string
+        Indications:
+          description: Clinical indications for the recording
+          type: string
+        SGOrgName:
+          description: Service group organization name
+          example: Cardiology Services
+          type: string
+        LastName:
+          description: Patient last name
+          example: Doe
+          type: string
+        FirstName:
+          description: Patient first name
+          example: John
+          type: string
+        MRN:
+          description: Medical Record Number
+          example: MRN123456
+          type: string
+        Gender:
+          description: Patient gender
+          example: Male
+          type: string
+        BirthDate:
+          description: Patient birth date
+          example: 1990-01-15
+          type: string
+        ClinicalFindings:
+          description: Clinical findings from the ECG analysis
+          type: string
+        FinalInterpretation:
+          description: Final interpretation of the ECG report
+          type: string
+        DeviceSerialNumber:
+          description: Device serial number
+          example: SN1234567890
+          type: string
+        Pacemaker:
+          description: Pacemaker indicator
+          example: 0
+          format: int32
+          type: integer
+        CGOrgName:
+          description: Clinical group organization name
+          example: Heart Center
+          type: string
+        Technician:
+          description: Technician name
+          example: Jane Smith
+          type: string
+        DeptInfo:
+          description: Department information
+          type: string
+        EcgStrip:
+          description: ECG strip events for the report
+          items:
+            $ref: "#/components/schemas/ReportHasEvents"
+          type: array
+          default: null
+        ReportMetrics:
+          additionalProperties:
+            type: string
+          description: Report metrics mapped by metric type
+          type: object
+        DisplayCharts:
+          description: Display charts configuration
+          type: string
+        IsShowBeatHourTable:
+          description: Whether to show the beat-per-hour summary table
+          example: true
+          type: boolean
+        IsShowHRDensityPlot:
+          description: Whether to show HR density plot
+          example: true
+          type: boolean
+        ReportPlotHRRange:
+          description: "Heart rate plot range as comma-separated string, e.g. \"25,150\""
+          example: "25,150"
+          type: string
+        ReportPlotHRRangeArray:
+          description: "Heart rate plot range array, e.g. [25, 150]"
+          example:
+          - 25
+          - 150
+          items:
+            format: int64
+            type: integer
+          type: array
+          default: null
+        HeartRateHourlyBurden:
+          description: "Hourly heart rate by hour start timestamp: {\"<timestamp>\"\
+            : {CountOfRRIntervals, SumOfRRIntervals, MinHR, AverageHR, MaxHR}}"
+        AFHourlyBurden:
+          description: "Hourly AF burden by hour start timestamp: {\"<timestamp>\"\
+            : {CountOfEpisodes, HourlyBurden, StartTimestamp, StopTimestamp, TotalAnalysisDurationOfThisHour,\
+            \ TotalDuration}}"
+        SVEHourlyBurden:
+          description: "Hourly SVE burden by hour start timestamp: {\"<timestamp>\"\
+            : {EctopicBeats, HourlyBurden, StartTimestamp, StopTimestamp, TotalBeats}}"
+        VEHourlyBurden:
+          description: "Hourly VE burden by hour start timestamp: {\"<timestamp>\"\
+            : {EctopicBeats, HourlyBurden, StartTimestamp, StopTimestamp, TotalBeats}}"
+        TotalBeats:
+          description: Total beats in the recording
+          example: 1000
+          format: int64
+          type: integer
+        TachyBeats:
+          description: Number of tachycardic beats
+          example: 50
+          format: int64
+          type: integer
+        BradyBeats:
+          description: Number of bradycardic beats
+          example: 20
+          format: int64
+          type: integer
+        HRDensityPlot:
+          description: "Heart rate density plot: [[timestamp, heartRate], ...] or\
+            \ the compact int32-delta-bpm-v1 encoded object"
+        EcgStrips:
+          description: ECG strips for the report
+          items:
+            $ref: "#/components/schemas/EcgStrip"
+          type: array
+          default: null
+        SummaryEcgStrips:
+          description: Summary ECG strips for report summary
+          items:
+            $ref: "#/components/schemas/SummaryEcgStrip"
+          type: array
+          default: null
+        SummaryImageList:
+          description: Summary images associated with the report
+          items:
+            $ref: "#/components/schemas/SummaryImage"
+          type: array
+          default: null
+        PatientAge:
+          description: Patient age calculated from birth date and record start time
+          example: 45
+          format: int32
+          type: integer
+    ReportTemplate:
+      properties:
+        status:
+          type: string
+        Id:
+          format: int64
+          maximum: 9223372036854775807
+          minimum: 1
+          type: integer
+        Name:
+          type: string
+        Content:
+          type: string
+        Description:
+          type: string
+        CreateDate:
+          format: date-time
+          type: string
+        LastUpdate:
+          format: date-time
+          type: string
+        Status:
+          type: string
+    SingleEventHRValue:
+      description: Derived heart-rate statistics for a single ECG event.
+      properties: {}
+      type: object
+    SingleEventModel:
+      description: Single ECG event with annotation and derived values.
+      example:
+        EventId: 9
+        EventName: NSR
+        TriggerMethod: Algorithm
+        StartTimestamp: 3
+        Duration: 2
+        Annotation: Annotation
+        PrintFlag: true
+        HR: ""
+        PatientEvents:
+        - null
+        - null
+        Beats:
+          key: Beats
+        Symptoms: Symptoms
+        Activities: Activities
+        Status: Status
+        Color: Color
+        HeartRate: 4
+        IsSinus: 7
+        StopTimestamp: 1
+      properties:
+        EventId:
+          format: int64
+          type: integer
+        EventName:
+          enum:
+          - NSR
+          - Tachy
+          - Brady
+          - Pause
+          - SVT
+          - AFib
+          - AFL
+          - SVBi
+          - SVTri
+          - SVc
+          - SVERun
+          - AVJ
+          - AVB2M1
+          - AVB2M2
+          - AVB3
+          - VT
+          - VFib
+          - VBi
+          - VTri
+          - Vc
+          - IVR
+          - PatientTriggeredEvent
+          - Artifact
+          - Unclassified
+          - LongRR
+          - V
+          - S
+          - "N"
+          - Q
+          - MaxHR
+          - MinHR
+          - LongestRR
+          - Noise
+          - Paced
+          - SA
+          - Custom
+          - AVB2
+          - AVB1
+          - PE
+          - VFL
+          - VER
+          - AF
+          - ManualStrips
+          - MinuteStrips
+          - STElevation
+          - STDepression
+          - STChange
+          - B
+          - R
+          - K
+          - O
+          - L
+          - J
+          - G
+          - E
+          - F
+          - W
+          - H
+          - AER
+          - JBi
+          - JTri
+          - JT
+          - JER
+          - A
+          type: string
+        TriggerMethod:
+          description: How the event was triggered.
+          enum:
+          - Algorithm
+          - Patient
+          - Technician
+          type: string
+        StartTimestamp:
+          format: int64
+          type: integer
+        Duration:
+          format: int32
+          type: integer
+        Annotation:
+          description: User annotation for the event.
+          type: string
+        PrintFlag:
+          description: Whether the event should be printed.
+          type: boolean
+        HR:
+          allOf:
+          - $ref: "#/components/schemas/SingleEventHRValue"
+          description: Derived heart-rate statistics for the event.
+        PatientEvents:
+          items:
+            $ref: "#/components/schemas/SingleEventModel"
+          type: array
+          uniqueItems: true
+          writeOnly: true
+          default: null
+        Beats:
+          additionalProperties:
+            type: string
+          type: object
+          writeOnly: true
+        Symptoms:
+          description: Symptoms associated with the event.
+          type: string
+        Activities:
+          description: Activities associated with the event.
+          type: string
+        Status:
+          description: Current event status.
+          type: string
+        Color:
+          description: Event display color.
+          type: string
+        HeartRate:
+          description: Heart rate value for the event.
+          format: int32
+          type: integer
+        IsSinus:
+          description: Whether the event is sinus.
+          format: int32
+          type: integer
+        StopTimestamp:
+          format: int64
+          type: integer
+    SummaryEcgStrip:
+      description: Summary information for an ECG strip used in reports
+      example:
+        Id: 19060
+        StartTimestamp: 1781039895625
+        EventStartTimeStamp: 1781039900625
+        PlotStartTimestamp: 1781039895625
+        Duration: 3426343
+        EventName: AFib
+        Activities: Activities
+        Symptoms: Symptoms
+        StripTitle: Atrial Fibrillation (onset)
+        Comments: Comments
+        MajorChannel: ii
+        ClusterCount: 3911
+        Notes: Notes
+        HR: 61
+        Label: onset
+        IsShowSummary: false
+        IsShowLorenzPlot: false
+        IsShowDensityPlot: false
+        Sort: 0
+        StripDuration: 3426343
+        Category: Category
+        RightAnnotation:
+        - RightAnnotation
+        - RightAnnotation
+        LeftAnnotation:
+        - LeftAnnotation
+        - LeftAnnotation
+      properties:
+        Id:
+          description: Unique identifier for the ECG strip
+          example: 19060
+          format: int64
+          type: integer
+        StartTimestamp:
+          description: Start timestamp of the strip (epoch millis)
+          example: 1781039895625
+          format: int64
+          type: integer
+        EventStartTimeStamp:
+          description: Event start timestamp (epoch millis)
+          example: 1781039900625
+          format: int64
+          type: integer
+        PlotStartTimestamp:
+          description: Plot start timestamp (epoch millis)
+          example: 1781039895625
+          format: int64
+          type: integer
+        Duration:
+          description: Duration of the event in milliseconds
+          example: 3426343
+          format: int64
+          type: integer
+        EventName:
+          description: Event name/category
+          example: AFib
+          type: string
+        Activities:
+          description: Related activities notes
+          type: string
+        Symptoms:
+          description: Patient reported symptoms
+          type: string
+        StripTitle:
+          description: Title of the strip shown in reports
+          example: Atrial Fibrillation (onset)
+          type: string
+        Comments:
+          description: Additional comments for the strip
+          type: string
+        MajorChannel:
+          description: Primary ECG channel for the strip
+          example: ii
+          type: string
+        ClusterCount:
+          description: Cluster count associated with this strip
+          example: 3911
+          format: int32
+          type: integer
+        Notes:
+          description: Notes for the strip
+          type: string
+        HR:
+          description: Heart rate at the event (bpm)
+          example: 61
+          format: int32
+          type: integer
+        Label:
+          description: "Label for the strip (e.g., onset)"
+          example: onset
+          type: string
+        IsShowSummary:
+          description: Whether to show summary for this strip
+          example: false
+          type: boolean
+        IsShowLorenzPlot:
+          description: Whether to show Lorenz plot for this strip
+          example: false
+          type: boolean
+        IsShowDensityPlot:
+          description: Whether to show density plot for this strip
+          example: false
+          type: boolean
+        Sort:
+          description: Sort order of the strip
+          example: 0
+          format: int32
+          type: integer
+        StripDuration:
+          description: Duration of the displayed strip segment
+          example: 3426343
+          format: int64
+          type: integer
+        Category:
+          description: Category of the strip
+          type: string
+        RightAnnotation:
+          description: Right side annotations for the strip
+          items:
+            type: string
+          type: array
+          default: null
+        LeftAnnotation:
+          description: Left side annotations for the strip
+          items:
+            type: string
+          type: array
+          default: null
+    SummaryImage:
+      description: Summary image metadata used in report generation
+      example:
+        Id: 1478
+        RecordId: 4964
+        Category: AFib
+        SummaryType: Fastest
+        ImageData: ImageData
+        StartTimestamp: 1781110407859
+        Duration: 8000
+        AmplitudeGain: 2
+        Channel: ii
+        CreateDate: 1782941046754
+        LastUpdate: 1782941046754
+      properties:
+        Id:
+          description: Unique identifier for the summary image
+          example: 1478
+          format: int64
+          type: integer
+        RecordId:
+          description: Associated record identifier
+          example: 4964
+          format: int64
+          type: integer
+        Category:
+          description: Category of the summary image
+          example: AFib
+          type: string
+        SummaryType:
+          description: "Type of summary (e.g., Fastest, Longest)"
+          example: Fastest
+          type: string
+        ImageData:
+          description: Base64-encoded image data
+          type: string
+        StartTimestamp:
+          description: Start timestamp for the image (epoch millis)
+          example: 1781110407859
+          format: int64
+          type: integer
+        Duration:
+          description: Duration of the image clip in milliseconds
+          example: 8000
+          format: int64
+          type: integer
+        AmplitudeGain:
+          description: Amplitude gain used when capturing the image
+          example: 2
+          format: int32
+          type: integer
+        Channel:
+          description: ECG channel used for the image
+          example: ii
+          type: string
+        CreateDate:
+          description: Creation timestamp (epoch millis)
+          example: 1782941046754
+          format: int64
+          type: integer
+        LastUpdate:
+          description: Last update timestamp (epoch millis)
+          example: 1782941046754
+          format: int64
+          type: integer
+    receiveFile_request:
+      properties:
+        files:
+          items:
+            format: binary
+            type: string
+          type: array
+          default: null
+      required:
+      - files
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      name: bearerAuth
+      scheme: bearer
+      type: http
+
